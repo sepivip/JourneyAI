@@ -1,0 +1,75 @@
+import Link from "next/link";
+
+import { site } from "@/content/site";
+
+/**
+ * Site footer. Server component. 3-column at md+, stacked on mobile.
+ * No dark variant — Clay deliberately closes pages on warm cream surface.
+ */
+export function SiteFooter() {
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="border-border/60 bg-secondary mt-24 border-t md:mt-32">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-3 md:gap-8 md:py-16">
+        <div>
+          <p className="font-display text-2xl font-semibold tracking-tight">{site.name}</p>
+          <p className="text-muted-foreground mt-3 max-w-sm text-sm">
+            Boutique CRM and lifecycle consultancy. Braze specialist. Gaming, fintech, consumer apps.
+          </p>
+        </div>
+
+        <nav aria-label="Footer">
+          <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+            Navigate
+          </p>
+          <ul className="mt-4 space-y-3 text-sm">
+            {site.nav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-foreground hover:text-primary inline-flex min-h-[44px] items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+            Contact
+          </p>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li>
+              <a
+                href={`mailto:${site.email}`}
+                className="text-foreground hover:text-primary inline-flex min-h-[44px] items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm break-all"
+              >
+                {site.email}
+              </a>
+            </li>
+            <li>
+              <a
+                href={site.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-primary inline-flex min-h-[44px] items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
+              >
+                LinkedIn
+              </a>
+            </li>
+            <li className="text-muted-foreground pt-2">{site.location}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-border/60 border-t">
+        <p className="text-muted-foreground mx-auto max-w-6xl px-6 py-6 text-xs">
+          © {year} {site.name}. {site.domain}
+        </p>
+      </div>
+    </footer>
+  );
+}
