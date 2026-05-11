@@ -192,12 +192,22 @@ export function MobileNav({ items }: MobileNavProps) {
             open ? "translate-x-0" : "translate-x-full",
           )}
         >
+          {/*
+            Defense-in-depth tabIndex: `inert` on the wrapper above removes
+            the entire subtree from the tab order in all modern browsers
+            (Chrome 102+, Edge 102+, Firefox 112+, Safari 15.5+, all
+            shipped well before this project's baseline). Belt-and-braces:
+            explicitly set tabIndex={-1} on every focusable child when
+            closed so older user agents that ignore `inert` still don't
+            let keyboard users tab through hidden navigation.
+          */}
           <div className="flex h-16 items-center justify-end px-6">
             <button
               ref={closeButtonRef}
               type="button"
               onClick={close}
               aria-label="Close menu"
+              tabIndex={open ? undefined : -1}
               className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <X aria-hidden="true" className="size-6" />
@@ -209,6 +219,7 @@ export function MobileNav({ items }: MobileNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                tabIndex={open ? undefined : -1}
                 onClick={() => {
                   // Link-click close: skip the focus-restore-to-trigger
                   // step in the close effect so the activated navigation
