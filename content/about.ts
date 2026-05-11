@@ -70,6 +70,6 @@ export const about = {
   },
   cta: {
     body: "If that sounds like what your team needs, let us talk.",
-    cta: { label: "Get in touch →", href: "/contact" },
+    button: { label: "Get in touch →", href: "/contact" },
   },
 } as const;

@@ -53,6 +53,6 @@ export const whoIWorkWith = {
   cta: {
     heading: "Not sure if you are the right fit?",
     body: "Book a free 30-minute call. I will tell you honestly whether I can help — and if not, I will point you in the right direction.",
-    cta: { label: "Get in touch →", href: "/contact" },
+    button: { label: "Get in touch →", href: "/contact" },
   },
 } as const;
