@@ -40,7 +40,11 @@ export default defineConfig({
     : {
         command: "pnpm build && pnpm start",
         url: baseURL,
-        reuseExistingServer: !process.env.CI,
+        // Always spawn a fresh server so `webServer.env` is guaranteed to
+        // be applied. Attaching to an already-running server (e.g. a
+        // dev session on :3000) would skip env injection and could let
+        // Phase 8 server actions send real emails during tests.
+        reuseExistingServer: false,
         timeout: 180_000,
         env: {
           // Surfaced to server actions (e.g. enquiry email) so they no-op under tests.
