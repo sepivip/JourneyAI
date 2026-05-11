@@ -58,15 +58,24 @@ export function MobileNav({ items }: MobileNavProps) {
     };
   }, [open]);
 
-  // Focus management: on open, focus the close button; on close,
-  // restore focus to the trigger. We track whether the drawer was
-  // *previously* open in a ref so the initial render (when `open` is
-  // false but the drawer was never opened) doesn't steal focus from
-  // wherever the page actually wants it on load.
+  // Focus management:
+  //   - On open: focus the close button.
+  //   - On close *via Escape / backdrop / close-button*: restore focus
+  //     to the hamburger trigger (the AT-expected behaviour for closing
+  //     a modal).
+  //   - On close *via a nav link click*: DO NOT restore. Let the
+  //     navigation take focus (the new page renders, the user's intent
+  //     is to go there, not back to the trigger).
+  //
+  // `restoreFocusOnCloseRef` flips false right before a link-click
+  // dispatches the close, and resets to true at the start of every
+  // open() — so it's "consume once, then reset".
+  const restoreFocusOnCloseRef = useRef(true);
   const wasOpenRef = useRef(false);
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
+      restoreFocusOnCloseRef.current = true;
       // Defer to the next paint so the panel is rendered and focusable
       // (the `inert` attribute on the wrapper toggles in the same render,
       // but layout needs to settle before `.focus()` lands).
@@ -77,9 +86,9 @@ export function MobileNav({ items }: MobileNavProps) {
     }
 
     // Only restore focus if the drawer was previously open in this
-    // session. Without this guard, initial mount would steal focus to
-    // the hamburger trigger.
-    if (wasOpenRef.current) {
+    // session AND the close wasn't from a link-click (which carries its
+    // own focus target — the new page).
+    if (wasOpenRef.current && restoreFocusOnCloseRef.current) {
       triggerRef.current?.focus();
     }
   }, [open]);
@@ -200,7 +209,13 @@ export function MobileNav({ items }: MobileNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={close}
+                onClick={() => {
+                  // Link-click close: skip the focus-restore-to-trigger
+                  // step in the close effect so the activated navigation
+                  // can take focus on the new page.
+                  restoreFocusOnCloseRef.current = false;
+                  close();
+                }}
                 className="text-foreground hover:text-primary focus-visible:ring-ring focus-visible:ring-offset-background flex min-h-[44px] items-center rounded-md px-2 py-3 text-lg font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 {item.label}

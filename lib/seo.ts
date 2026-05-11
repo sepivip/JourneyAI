@@ -59,10 +59,19 @@ export function buildMetadata({ title, description, path, ogImage }: BuildMetada
   // an absolute (`https://…`) or site-relative (`/og.png`) value.
   // Treat empty / whitespace-only as "not provided" — `new URL("", base)`
   // resolves to `base` and would silently emit the site root as the OG
-  // image, which is worse than emitting no image at all. `new URL` still
-  // rejects garbage with a thrown error, which is the right failure mode
-  // for real typos (an OG image bug should not silently break SEO).
+  // image, which is worse than emitting no image at all.
+  // Reject protocol-relative inputs (`//host/og.png`) — same class as the
+  // `path` guard above; `new URL("//host", base)` swaps host silently
+  // and would let an attacker hand us their OG image. Allowed inputs:
+  // absolute https URL (with scheme) or a site-relative path starting
+  // with a single `/`. `new URL` still rejects malformed values with a
+  // thrown error, which is the right failure mode for real typos.
   const ogImageTrimmed = ogImage?.trim();
+  if (ogImageTrimmed && ogImageTrimmed.startsWith("//")) {
+    throw new Error(
+      `buildMetadata: \`ogImage\` must not start with \`//\` (protocol-relative would switch hosts). Use an absolute https URL or a site-relative path starting with a single \`/\` (got: ${JSON.stringify(ogImage)})`,
+    );
+  }
   const ogImageAbsolute = ogImageTrimmed ? new URL(ogImageTrimmed, base).toString() : undefined;
 
   return {
