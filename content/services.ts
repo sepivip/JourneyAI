@@ -5,27 +5,23 @@
  * - The dynamic detail route (`/services/[slug]`) uses `slug` to look up an entry.
  * - `generateStaticParams` enumerates these slugs at build.
  *
- * Adding a new service is one entry in this array — no new code.
+ * Adding a new service is **one entry in this array** — `ServiceSlug` is
+ * derived from the array below via `as const satisfies`, so the literal union
+ * updates automatically without any second edit.
  *
  * All copy is verbatim from `JourneyAI, boutique CRM Agency.md`. British English.
  * Do not paraphrase Salomé's words.
  */
 
-export type ServiceSlug =
-  | "crm-audit-sprint"
-  | "reactivation-strategy-build"
-  | "crm-strategy-workshop"
-  | "fractional-crm-advisor";
-
 export type ProcessBlock = {
   /** e.g. "Week 1 — Discovery and Async Review" */
   label: string;
   /** Numbered steps within this block. Numbering is continuous across blocks at render time. */
-  steps: string[];
+  steps: readonly string[];
 };
 
 export type Service = {
-  slug: ServiceSlug;
+  slug: string;
   title: string;
   /** Page-tag eyebrow text, e.g. "2 WEEKS · FIXED SCOPE · PRICING ON REQUEST" */
   tag: string;
@@ -37,19 +33,19 @@ export type Service = {
   cardSummary: string;
   /** "Best for:" line on overview cards */
   bestFor: string;
-  /** CTA button label on the detail page (without arrow — arrow is added by the component) */
+  /** CTA button label on the detail page, including the trailing "→" arrow — matches brand.md convention */
   ctaText: string;
   problem: {
     headline: string;
     /** Paragraphs in order */
-    body: string[];
+    body: readonly string[];
   };
   /** "This is for you if:" bullet list */
-  whoFor: string[];
+  whoFor: readonly string[];
   /** Week-by-week or phase-by-phase process blocks */
-  process: ProcessBlock[];
+  process: readonly ProcessBlock[];
   /** "Deliverables." bullet list */
-  deliverables: string[];
+  deliverables: readonly string[];
   outcome: {
     headline: string;
     body: string;
@@ -58,7 +54,7 @@ export type Service = {
   ctaNote?: string;
 };
 
-export const services: Service[] = [
+export const services = [
   {
     slug: "crm-audit-sprint",
     title: "CRM Audit Sprint",
@@ -69,7 +65,7 @@ export const services: Service[] = [
       "A structured two-week audit of your full lifecycle architecture. I review your ESP setup, campaign logic, segmentation, reactivation flows, and measurement approach. You get a written findings document and a prioritised 90-day action plan.",
     bestFor:
       "Companies who feel their CRM is running but retention is not moving. The fastest path from confusion to clarity.",
-    ctaText: "Book the Audit Sprint",
+    ctaText: "Book the Audit Sprint →",
     problem: {
       headline: "Your CRM is running. Retention is not moving. You do not know why.",
       body: [
@@ -127,7 +123,7 @@ export const services: Service[] = [
       "I design your full reactivation architecture: user segmentation by motivational archetype, messaging framework per segment, channel blueprint, economy-safe incentive design, and a measurement framework with proper holdout methodology.",
     bestFor:
       "Companies with significant lapsed user bases who have tried reactivation internally and hit a ceiling.",
-    ctaText: "Build my reactivation system",
+    ctaText: "Build my reactivation system →",
     problem: {
       headline: "You have tried win-back campaigns. They are not working.",
       body: [
@@ -194,7 +190,7 @@ export const services: Service[] = [
       "A structured full-day session covering lifecycle architecture, reactivation methodology, CRM measurement, and a live roadmap prioritisation exercise. Your team leaves with a shared framework and a concrete 90-day plan with owners and success metrics.",
     bestFor:
       "CRM and growth teams who are technically capable but misaligned on strategy and priorities.",
-    ctaText: "Book the Workshop",
+    ctaText: "Book the Workshop →",
     problem: {
       headline:
         "Your team knows how to run campaigns. They do not agree on what to build — or why.",
@@ -253,7 +249,7 @@ export const services: Service[] = [
       "Four strategy sessions per month, async access for Braze questions and campaign reviews, monthly lifecycle health report, and ongoing roadmap support. I sit in your corner as your team builds and executes.",
     bestFor:
       "Companies who know their gaps and need a senior practitioner to hold the strategy while their team executes.",
-    ctaText: "Start the conversation",
+    ctaText: "Start the conversation →",
     problem: {
       headline: "You have a CRM team. You do not have a senior lifecycle practitioner in the room.",
       body: [
@@ -303,7 +299,19 @@ export const services: Service[] = [
     },
     ctaNote: "Engagements often begin with a CRM Audit Sprint to establish the baseline.",
   },
-];
+] as const satisfies readonly Service[];
 
-export const getService = (slug: ServiceSlug): Service | undefined =>
+/** Derived from the `services` array — add a slug there, this union updates automatically. */
+export type ServiceSlug = (typeof services)[number]["slug"];
+
+/**
+ * Look up a service by slug.
+ *
+ * Accepts `string` (not `ServiceSlug`) because Next.js dynamic routes deliver
+ * `params.slug` as a plain string. Returns `undefined` for unknown slugs so the
+ * route handler can call `notFound()`. At build, `generateStaticParams` already
+ * enumerates only valid slugs — so undefined is effectively unreachable in
+ * production, but the route handler still defends.
+ */
+export const getService = (slug: string): (typeof services)[number] | undefined =>
   services.find((s) => s.slug === slug);

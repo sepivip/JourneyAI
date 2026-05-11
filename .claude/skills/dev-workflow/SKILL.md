@@ -63,7 +63,15 @@ This is the project-scoped copy of the skill. Two deviations from the upstream s
 | Step 10 — PR approved, merging      | `Merging` (`48a48b66-7df5-42db-9f3e-004bfbab4d20`)     | User said "merge" AND Copilot's most recent review is clean |
 | Step 10 — merge complete            | `Done` (`cf5da06e-ee51-4b60-96c0-4b1bba7d316a`)        | Branch deleted, worktree cleaned up                         |
 
-**"Copilot clean" is defined by Copilot's own most recent review** — not by me marking threads resolved as false positives. After every batch (fix OR resolve-as-false-positive), re-request Copilot via `gh api repos/$GITHUB_REPO/pulls/$PR/requested_reviewers -X POST -f 'reviewers[]=copilot-pull-request-reviewer[bot]'` and wait. Only stop when Copilot's latest review has zero blocking comments on the current commit. If Copilot re-raises the same finding twice that I judged false-positive, escalate to the user — don't silently stop iterating.
+**"Copilot clean" is defined by Copilot's own most recent review** — not by me marking threads resolved as false positives. After every batch (fix OR resolve-as-false-positive), re-request Copilot review and wait. Only stop when Copilot's latest review has zero blocking comments on the current commit. If Copilot re-raises the same finding twice that I judged false-positive, escalate to the user — don't silently stop iterating.
+
+Re-request command (substitute the actual PR number for `PR_NUMBER`, e.g. `gh pr view --json number --jq .number` when inside a feature worktree):
+
+```bash
+PR_NUMBER=$(gh pr view --json number --jq .number)
+gh api "repos/$GITHUB_REPO/pulls/$PR_NUMBER/requested_reviewers" \
+  -X POST -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
+```
 
 The UUIDs above match what's in `.env.workflow` (`STATE_*`) — prefer the UUID over the name when calling `save_issue` so renames don't break the workflow. The unused states (`Todo`, `Human Review`) are still in `.env.workflow` for completeness but are not part of the default flow.
 
