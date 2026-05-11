@@ -20,6 +20,22 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Run tests
+
+End-to-end tests run via Playwright across five device projects
+(iPhone 13 / iPad gen 7 / Desktop 1280 / Desktop 1920 / iPhone WebKit).
+The dev server is started automatically by `playwright.config.ts`.
+
+```bash
+pnpm test:e2e                  # full matrix — slow on Windows
+pnpm test:e2e:mobile           # iPhone 13 (Chromium + WebKit) only
+pnpm test:e2e:ui               # interactive UI mode
+```
+
+Most page-level specs (`nav.spec.ts`, `enquiry-form.spec.ts`,
+`visual.spec.ts`) ship as skipped scaffolds and unskip as their owning
+phases land — see `docs/plan.md#phase-9b` for the matrix.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
