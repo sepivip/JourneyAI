@@ -53,7 +53,7 @@ This is the project-scoped copy of the skill. Two deviations from the upstream s
 | Add blocker relation              | `mcp__claude_ai_Linear__save_issue` with `blocks` / `blockedBy`          |
 | Comment                           | `mcp__claude_ai_Linear__save_comment`                                    |
 
-**2. State pipeline — 5 states, not 7.** The Batcave team has 7 workflow states; for JourneyAI we use only these five (`In Progress`, `In Review`, `Rework`, `Merging`, `Done`). **`Human Review` and `Todo` are skipped by default** — Copilot-clean PRs go straight from `In Review` → user-approves → `Merging` → `Done`. (User preference: parking a Copilot-clean ticket at Human Review just to wait for "merge" is two interrupts for one decision.)
+**2. State pipeline — 4-state default path, `Rework` only on exception.** The Batcave team has 7 workflow states; JourneyAI uses 5 of them and only 4 on the happy path. The default path is `In Progress` → `In Review` → `Merging` → `Done` (4 states). `Rework` is a fifth state used **only** when Copilot or the user requests blocking changes after `In Review`. `Human Review` and `Todo` are skipped entirely. (User preference: parking a Copilot-clean ticket at Human Review just to wait for "merge" is two interrupts for one decision.)
 
 | Lifecycle step                      | Set Linear state to                                    | Trigger                                                     |
 | ----------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
