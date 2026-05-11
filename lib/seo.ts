@@ -57,20 +57,33 @@ export function buildMetadata({ title, description, path, ogImage }: BuildMetada
   // Resolve `ogImage` to an absolute URL so OG/Twitter consumers always
   // see a fully-qualified URL regardless of whether the caller passed
   // an absolute (`https://…`) or site-relative (`/og.png`) value.
+  //
   // Treat empty / whitespace-only as "not provided" — `new URL("", base)`
   // resolves to `base` and would silently emit the site root as the OG
   // image, which is worse than emitting no image at all.
-  // Reject protocol-relative inputs (`//host/og.png`) — same class as the
-  // `path` guard above; `new URL("//host", base)` swaps host silently
-  // and would let an attacker hand us their OG image. Allowed inputs:
-  // absolute https URL (with scheme) or a site-relative path starting
-  // with a single `/`. `new URL` still rejects malformed values with a
-  // thrown error, which is the right failure mode for real typos.
+  //
+  // Validate the shape against the documented contract: ogImage must be
+  // either (a) an absolute http(s) URL or (b) a site-relative path with
+  // a single leading `/`. Everything else gets rejected up front:
+  //   - `javascript:` / `data:` / other schemes — security risk in tags
+  //     that get rendered/scraped by third parties
+  //   - protocol-relative `//host/og.png` — host-swap (same class as `path`)
+  //   - bare relative `og.png` (no leading `/`) — `new URL("og.png", base)`
+  //     silently resolves it to `${base}/og.png`, which works but the
+  //     contract says "site-relative starting with /"; we don't want to
+  //     accept the loose form here and grow ambiguity. Callers always
+  //     have the absolute path.
+  // `new URL` still rejects truly-malformed values with a thrown error
+  // for any input that passes this guard.
   const ogImageTrimmed = ogImage?.trim();
-  if (ogImageTrimmed && ogImageTrimmed.startsWith("//")) {
-    throw new Error(
-      `buildMetadata: \`ogImage\` must not start with \`//\` (protocol-relative would switch hosts). Use an absolute https URL or a site-relative path starting with a single \`/\` (got: ${JSON.stringify(ogImage)})`,
-    );
+  if (ogImageTrimmed) {
+    const isAbsoluteHttp = /^https?:\/\//i.test(ogImageTrimmed);
+    const isSiteRelative = ogImageTrimmed.startsWith("/") && !ogImageTrimmed.startsWith("//");
+    if (!isAbsoluteHttp && !isSiteRelative) {
+      throw new Error(
+        `buildMetadata: \`ogImage\` must be an absolute http(s) URL or a site-relative path with a single leading \`/\` (got: ${JSON.stringify(ogImage)})`,
+      );
+    }
   }
   const ogImageAbsolute = ogImageTrimmed ? new URL(ogImageTrimmed, base).toString() : undefined;
 
