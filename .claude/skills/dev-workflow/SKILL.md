@@ -27,6 +27,7 @@ Each step is a gate. Don't advance until the prior step passes.
 ## Setup
 
 Load env vars from `.env.workflow` at the start of every workflow run:
+
 ```bash
 export $(grep -v '^#' .env.workflow | grep -v '^$' | xargs)
 ```
@@ -41,46 +42,46 @@ This is the project-scoped copy of the skill. Two deviations from the upstream s
 
 **1. Linear ops go through MCP, not curl.** Wherever the skill below says `linear_query "..."` or shows a `curl` snippet, substitute the matching Linear MCP tool. The `LINEAR_API_KEY` in `.env.workflow` is intentionally blank — daily ops do not need it.
 
-| Upstream `linear_query` operation | Use this MCP tool instead |
-|---|---|
-| Find issue by number | `mcp__claude_ai_Linear__get_issue` (pass `BAT-NNN`) |
-| List issues by filter | `mcp__claude_ai_Linear__list_issues` |
-| Move issue state | `mcp__claude_ai_Linear__save_issue` with `id` + `state` |
-| Create issue | `mcp__claude_ai_Linear__save_issue` (no `id`, requires `team` + `title`) |
-| Close issue | `mcp__claude_ai_Linear__save_issue` with `state: "Done"` |
-| List statuses | `mcp__claude_ai_Linear__list_issue_statuses` |
-| Add blocker relation | `mcp__claude_ai_Linear__save_issue` with `blocks` / `blockedBy` |
-| Comment | `mcp__claude_ai_Linear__save_comment` |
+| Upstream `linear_query` operation | Use this MCP tool instead                                                |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| Find issue by number              | `mcp__claude_ai_Linear__get_issue` (pass `BAT-NNN`)                      |
+| List issues by filter             | `mcp__claude_ai_Linear__list_issues`                                     |
+| Move issue state                  | `mcp__claude_ai_Linear__save_issue` with `id` + `state`                  |
+| Create issue                      | `mcp__claude_ai_Linear__save_issue` (no `id`, requires `team` + `title`) |
+| Close issue                       | `mcp__claude_ai_Linear__save_issue` with `state: "Done"`                 |
+| List statuses                     | `mcp__claude_ai_Linear__list_issue_statuses`                             |
+| Add blocker relation              | `mcp__claude_ai_Linear__save_issue` with `blocks` / `blockedBy`          |
+| Comment                           | `mcp__claude_ai_Linear__save_comment`                                    |
 
 **2. State pipeline is 6-step, not 2-step.** The Batcave team has a richer workflow than the upstream skill assumes. Apply these transitions at the matching step in the lifecycle:
 
-| Lifecycle step | Set Linear state to | Trigger |
-|---|---|---|
-| Step 1 — pick task | `In Progress` (`26847ba1-cb6b-4927-a984-849c8d68fa0e`) | Task is picked up from Backlog |
-| Step 8 — PR opened | `In Review` (`02974b38-0a8a-43de-97a1-4ce7cf4dcded`) | `gh pr create` succeeds |
-| Step 9 — Copilot clean | `Human Review` (`2d70873d-8995-41cf-abdf-6637836e7ca9`) | All correctness/contract comments cleared; user sign-off pending |
-| Step 9c — reviewer requests changes | `Rework` (`8c051101-3922-41ad-999b-43a34585904e`) | Net-new findings from user or Copilot after Human Review |
-| Step 10 — PR approved, merging | `Merging` (`48a48b66-7df5-42db-9f3e-004bfbab4d20`) | `gh pr merge --squash` started |
-| Step 10 — merge complete | `Done` (`cf5da06e-ee51-4b60-96c0-4b1bba7d316a`) | Branch deleted, worktree cleaned up |
+| Lifecycle step                      | Set Linear state to                                     | Trigger                                                          |
+| ----------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- |
+| Step 1 — pick task                  | `In Progress` (`26847ba1-cb6b-4927-a984-849c8d68fa0e`)  | Task is picked up from Backlog                                   |
+| Step 8 — PR opened                  | `In Review` (`02974b38-0a8a-43de-97a1-4ce7cf4dcded`)    | `gh pr create` succeeds                                          |
+| Step 9 — Copilot clean              | `Human Review` (`2d70873d-8995-41cf-abdf-6637836e7ca9`) | All correctness/contract comments cleared; user sign-off pending |
+| Step 9c — reviewer requests changes | `Rework` (`8c051101-3922-41ad-999b-43a34585904e`)       | Net-new findings from user or Copilot after Human Review         |
+| Step 10 — PR approved, merging      | `Merging` (`48a48b66-7df5-42db-9f3e-004bfbab4d20`)      | `gh pr merge --squash` started                                   |
+| Step 10 — merge complete            | `Done` (`cf5da06e-ee51-4b60-96c0-4b1bba7d316a`)         | Branch deleted, worktree cleaned up                              |
 
 The UUIDs above match what's in `.env` (`STATE_*`) — prefer the UUID over the name when calling `save_issue` so renames don't break the workflow.
 
 **3. Phase ↔ ticket mapping for this project:**
 
-| Phase | Ticket |
-|---|---|
-| 0. Repo & scaffold | BAT-647 |
-| 1. Design system | BAT-648 |
+| Phase                 | Ticket  |
+| --------------------- | ------- |
+| 0. Repo & scaffold    | BAT-647 |
+| 1. Design system      | BAT-648 |
 | 2. Content data model | BAT-649 |
-| 3. Layout & shell | BAT-650 |
-| 4. Home page | BAT-651 |
-| 5. About page | BAT-652 |
-| 6. Services pages | BAT-653 |
-| 7. Who I Work With | BAT-654 |
-| 8. Contact + form | BAT-655 |
-| 9. SEO, a11y, polish | BAT-656 |
-| 9b. Playwright suite | BAT-657 |
-| 10. GitHub + Railway | BAT-658 |
+| 3. Layout & shell     | BAT-650 |
+| 4. Home page          | BAT-651 |
+| 5. About page         | BAT-652 |
+| 6. Services pages     | BAT-653 |
+| 7. Who I Work With    | BAT-654 |
+| 8. Contact + form     | BAT-655 |
+| 9. SEO, a11y, polish  | BAT-656 |
+| 9b. Playwright suite  | BAT-657 |
+| 10. GitHub + Railway  | BAT-658 |
 
 When `/dev-workflow` is invoked without an argument, prefer the lowest-numbered ticket still in Backlog or Todo. Phases are sequential — don't pick up Phase N until Phase N−1 is in `Done` (or `Merging`).
 
@@ -95,6 +96,7 @@ When `/dev-workflow` is invoked without an argument, prefer the lowest-numbered 
 ## 1. Pick or Create Task
 
 Find the task and move it to "In Progress":
+
 ```bash
 linear_query "{ issues(filter: { number: { eq: 42 }, team: { key: { eq: \\\"$LINEAR_TEAM_PREFIX\\\" } } }) { nodes { id identifier title description state { name } } } }"
 
@@ -102,6 +104,7 @@ linear_query "mutation { issueUpdate(id: \\\"ISSUE_UUID\\\", input: { stateId: \
 ```
 
 If no task exists, create one:
+
 ```bash
 linear_query "mutation { issueCreate(input: { teamId: \\\"$LINEAR_TEAM_ID\\\", projectId: \\\"$LINEAR_PROJECT_ID\\\", title: \\\"TITLE\\\", description: \\\"DESC\\\" }) { success issue { id identifier url } } }"
 ```
@@ -154,15 +157,15 @@ Work the contract. Don't drift. If you find the contract was wrong, update the c
 
 **Rule: do NOT commit unless the narrowest meaningful checks for the files you changed have run and passed.** "Tested" claims in the PR body must be backed by a command you actually ran.
 
-| Files changed | Required check |
-|---|---|
-| `*.js` (Node side) | `git diff --name-only --diff-filter=AM \| grep '\.js$' \| xargs -I{} node --check "{}"` PLUS run any relevant Node test files |
-| `*.kt` (Android) | `./gradlew compileDappStoreDebugKotlin` PLUS `./gradlew :app:testDappStoreDebugUnitTest --tests "<targeted class>"` |
-| Test files (`*Test.kt`, `*.test.js`) | Run those exact tests |
-| New shared abstraction / foundation utility | Run its focused test suite AND at least one integration-style consumer test if one exists |
-| Android UI (`*Screen.kt`, Compose) | Compile + when practical, install on device/emulator and exercise the path |
-| Docs only (`*.md`) | Read-through pass; markdown renders cleanly |
-| Always when available | `bash scripts/pre-push-check.sh` |
+| Files changed                               | Required check                                                                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `*.js` (Node side)                          | `git diff --name-only --diff-filter=AM \| grep '\.js$' \| xargs -I{} node --check "{}"` PLUS run any relevant Node test files |
+| `*.kt` (Android)                            | `./gradlew compileDappStoreDebugKotlin` PLUS `./gradlew :app:testDappStoreDebugUnitTest --tests "<targeted class>"`           |
+| Test files (`*Test.kt`, `*.test.js`)        | Run those exact tests                                                                                                         |
+| New shared abstraction / foundation utility | Run its focused test suite AND at least one integration-style consumer test if one exists                                     |
+| Android UI (`*Screen.kt`, Compose)          | Compile + when practical, install on device/emulator and exercise the path                                                    |
+| Docs only (`*.md`)                          | Read-through pass; markdown renders cleanly                                                                                   |
+| Always when available                       | `bash scripts/pre-push-check.sh`                                                                                              |
 
 If a check **cannot** run (env missing, hardware unavailable, etc.), state the exact reason in the PR body. Do NOT silently skip it and claim "tested."
 
@@ -209,6 +212,7 @@ EOF
 ## 8. Push & Create PR
 
 PR readiness gate — all of these must be true before pushing:
+
 - [ ] Step 5 validation passed (commands actually ran, outputs verified)
 - [ ] Step 6 self-review checklist passed
 - [ ] PR body lists ACCURATE test results (commands + outcomes; "could not run" with reason for skipped checks)
@@ -298,12 +302,12 @@ The right way:
 
 **Step 1 — Classify every UNRESOLVED + non-OUTDATED comment in the round.**
 
-| Class | Definition | Action |
-|---|---|---|
-| **Correctness/safety** | data loss, race, crash, infinite loop, leak | MUST fix in this round |
-| **Contract drift** | doc claims X but code does Y | MUST fix one of them in this round |
-| **Quality** | clearer/safer with no current bug | fix if cheap; otherwise note in PR and defer |
-| **Nit** | typo, doc polish, stylistic | fix only if trivial; otherwise file as a follow-up |
+| Class                  | Definition                                  | Action                                             |
+| ---------------------- | ------------------------------------------- | -------------------------------------------------- |
+| **Correctness/safety** | data loss, race, crash, infinite loop, leak | MUST fix in this round                             |
+| **Contract drift**     | doc claims X but code does Y                | MUST fix one of them in this round                 |
+| **Quality**            | clearer/safer with no current bug           | fix if cheap; otherwise note in PR and defer       |
+| **Nit**                | typo, doc polish, stylistic                 | fix only if trivial; otherwise file as a follow-up |
 
 Only correctness + contract block merge. **Don't treat every comment as must-fix — that's how 12-round PRs happen.**
 
@@ -315,7 +319,7 @@ Only correctness + contract block merge. **Don't treat every comment as must-fix
 
 **Step 5 — Resolve threads as you fix.** Mark addressed threads "Resolved" with `Fixed in <sha>` so reviewers focus on net-new findings.
 
-**Step 6 — Same-bug-class sweep BEFORE pushing.** Each review finding usually points at one *instance* of a bug class — other instances exist elsewhere in the diff (or pre-existing in the codebase touched by the diff). Letting Copilot find them one-at-a-time across rounds is the iterative trap. After fixing each finding, sweep the codebase for the same class and bundle every instance into the SAME batch.
+**Step 6 — Same-bug-class sweep BEFORE pushing.** Each review finding usually points at one _instance_ of a bug class — other instances exist elsewhere in the diff (or pre-existing in the codebase touched by the diff). Letting Copilot find them one-at-a-time across rounds is the iterative trap. After fixing each finding, sweep the codebase for the same class and bundle every instance into the SAME batch.
 
 For each finding, ask:
 
@@ -342,6 +346,7 @@ The sweep cost is a few minutes; the alternative is paying for it in extra Copil
 ### 9d. Re-request review GATE
 
 Before re-requesting Copilot, ALL of:
+
 - [ ] All current (unresolved + non-outdated) correctness/contract comments addressed in ONE batch
 - [ ] **Step 6 same-bug-class sweep complete** — every finding has been generalized and additional instances bundled into the same commit (or explicitly noted "no additional instances" in PR comment)
 - [ ] Step 5 validation re-ran and passed AFTER the batch fix
@@ -389,6 +394,7 @@ linear_query "mutation { issueUpdate(id: \\\"ISSUE_UUID\\\", input: { stateId: \
 ## Linear API
 
 All Linear calls use this pattern — `linear_query` is shorthand, always expand to:
+
 ```bash
 curl -s -X POST https://api.linear.app/graphql \
   -H "Content-Type: application/json" \
@@ -397,6 +403,7 @@ curl -s -X POST https://api.linear.app/graphql \
 ```
 
 **Task dependencies** — use when tasks have ordering constraints:
+
 ```bash
 # A blocks B
 linear_query "mutation { issueRelationCreate(input: { issueId: \\\"A_UUID\\\", relatedIssueId: \\\"B_UUID\\\", type: blocks }) { success } }"

@@ -7,6 +7,7 @@
 **Architecture:** Next.js 15 App Router + TypeScript + Tailwind v4 + shadcn/ui primitives, styled to the Clay DESIGN.md visual language (organic shapes, soft gradients, hard shadows, playful rotateZ hover, Journey AI orange `#E8642A`). All site copy and service definitions live in typed content files under `content/`. Pages are server-rendered (SSG) for SEO & performance; the contact form is a server action that emails Salomé via Resend. Deployed to Railway from a private GitHub repo `JourneyAI` (same name).
 
 **Tech Stack:**
+
 - Next.js 15 (App Router, RSC, SSG)
 - TypeScript (strict)
 - Tailwind CSS v4 + `@theme` tokens
@@ -118,6 +119,7 @@ JourneyAI/
 ```
 
 **Why this structure?**
+
 - **Content as data.** All copy lives in `content/*.ts` — non-developers (or future-you) edit one file to update a service description; pages map over typed arrays. No copy-paste of headings/bodies across components.
 - **Dynamic service routes.** Adding a 5th service = adding one entry to `content/services.ts`. The route, metadata, sitemap entry, and overview card all flow from that single source.
 - **Composable sections.** Page bodies are mostly `<Hero />`, `<ThreePillars />`, `<FooterCTA />` — section components are dumb and data-driven. New page = new arrangement of existing sections.
@@ -130,21 +132,21 @@ JourneyAI/
 
 The plan is grouped into **10 phases**. Each phase ends with a working state and a commit. Phases 1–3 are setup; 4–8 are page implementation; 9–10 are polish + deploy.
 
-| Phase | Outcome | Linear ticket |
-|---|---|---|
-| −1. Workflow bootstrap | `.env` for `dev-workflow` skill populated; Linear IDs resolved | (one-off, no ticket — done) |
-| 0. Repo & scaffold | Next.js project running locally with TS, Tailwind, ESLint | [BAT-647](https://linear.app/batcave/issue/BAT-647) |
-| 1. Design system | Clay DESIGN.md, shadcn primitives, brand tokens applied | [BAT-648](https://linear.app/batcave/issue/BAT-648) |
-| 2. Content data model | Typed `content/*.ts` files populated from the brief | [BAT-649](https://linear.app/batcave/issue/BAT-649) |
-| 3. Layout & shell | Header, footer, mobile nav, root metadata | [BAT-650](https://linear.app/batcave/issue/BAT-650) |
-| 4. Home page | `/` complete | [BAT-651](https://linear.app/batcave/issue/BAT-651) |
-| 5. About page | `/about` complete | [BAT-652](https://linear.app/batcave/issue/BAT-652) |
-| 6. Services pages | `/services` + `/services/[slug]` (4 service pages from data) | [BAT-653](https://linear.app/batcave/issue/BAT-653) |
-| 7. Who I Work With | `/who-i-work-with` | [BAT-654](https://linear.app/batcave/issue/BAT-654) |
-| 8. Contact + form | `/contact`, server action, Resend integration | [BAT-655](https://linear.app/batcave/issue/BAT-655) |
-| 9. SEO, a11y, polish | Metadata, sitemap, OG images, Lighthouse pass, 404 page | [BAT-656](https://linear.app/batcave/issue/BAT-656) |
+| Phase                       | Outcome                                                             | Linear ticket                                       |
+| --------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| −1. Workflow bootstrap      | `.env` for `dev-workflow` skill populated; Linear IDs resolved      | (one-off, no ticket — done)                         |
+| 0. Repo & scaffold          | Next.js project running locally with TS, Tailwind, ESLint           | [BAT-647](https://linear.app/batcave/issue/BAT-647) |
+| 1. Design system            | Clay DESIGN.md, shadcn primitives, brand tokens applied             | [BAT-648](https://linear.app/batcave/issue/BAT-648) |
+| 2. Content data model       | Typed `content/*.ts` files populated from the brief                 | [BAT-649](https://linear.app/batcave/issue/BAT-649) |
+| 3. Layout & shell           | Header, footer, mobile nav, root metadata                           | [BAT-650](https://linear.app/batcave/issue/BAT-650) |
+| 4. Home page                | `/` complete                                                        | [BAT-651](https://linear.app/batcave/issue/BAT-651) |
+| 5. About page               | `/about` complete                                                   | [BAT-652](https://linear.app/batcave/issue/BAT-652) |
+| 6. Services pages           | `/services` + `/services/[slug]` (4 service pages from data)        | [BAT-653](https://linear.app/batcave/issue/BAT-653) |
+| 7. Who I Work With          | `/who-i-work-with`                                                  | [BAT-654](https://linear.app/batcave/issue/BAT-654) |
+| 8. Contact + form           | `/contact`, server action, Resend integration                       | [BAT-655](https://linear.app/batcave/issue/BAT-655) |
+| 9. SEO, a11y, polish        | Metadata, sitemap, OG images, Lighthouse pass, 404 page             | [BAT-656](https://linear.app/batcave/issue/BAT-656) |
 | 9b. Responsive + Playwright | Mobile-first audit, Playwright suite across 3 viewports, a11y tests | [BAT-657](https://linear.app/batcave/issue/BAT-657) |
-| 10. GitHub + Railway | Railway service live, custom domain wired | [BAT-658](https://linear.app/batcave/issue/BAT-658) |
+| 10. GitHub + Railway        | Railway service live, custom domain wired                           | [BAT-658](https://linear.app/batcave/issue/BAT-658) |
 
 **Execution model:** Using the `dev-workflow` skill. **One Linear ticket per phase**, not per task — tasks within a phase are commits on the same branch / worktree. This collapses 30 tasks into 11 PRs, which matches the cost/value of a marketing site.
 
@@ -155,6 +157,7 @@ The plan is grouped into **10 phases**. Each phase ends with a working state and
 ### Task -1.1: Resolve Linear IDs and write `.env` for `dev-workflow`
 
 **Files:**
+
 - Create: `e:\GIT\JourneyAI\.env` (gitignored, do NOT commit — this is the workflow's env, separate from Next.js `.env.local`)
 
 - [ ] **Step 1: Find the `JourneyAI` Linear project ID**
@@ -191,15 +194,15 @@ Then ensure `.env` is in `.gitignore`. The Next.js scaffold (Phase 0) creates `.
 
 The skill as written shows `curl` against Linear's GraphQL endpoint. **In this project we use the Linear MCP instead.** When the workflow step says `linear_query "..."`, substitute the matching MCP tool:
 
-| Workflow operation | MCP tool |
-|---|---|
+| Workflow operation   | MCP tool                                                        |
+| -------------------- | --------------------------------------------------------------- |
 | Find issue by number | `mcp__claude_ai_Linear__get_issue` or `list_issues` with filter |
-| Move to In Progress | `mcp__claude_ai_Linear__save_issue` (updates state) |
-| Create issue | `mcp__claude_ai_Linear__save_issue` (no ID = create) |
-| Close issue | `mcp__claude_ai_Linear__save_issue` (state → Done) |
-| List statuses | `mcp__claude_ai_Linear__list_issue_statuses` |
-| List projects | `mcp__claude_ai_Linear__list_projects` |
-| Comment | `mcp__claude_ai_Linear__save_comment` |
+| Move to In Progress  | `mcp__claude_ai_Linear__save_issue` (updates state)             |
+| Create issue         | `mcp__claude_ai_Linear__save_issue` (no ID = create)            |
+| Close issue          | `mcp__claude_ai_Linear__save_issue` (state → Done)              |
+| List statuses        | `mcp__claude_ai_Linear__list_issue_statuses`                    |
+| List projects        | `mcp__claude_ai_Linear__list_projects`                          |
+| Comment              | `mcp__claude_ai_Linear__save_comment`                           |
 
 `LINEAR_API_KEY` in `.env` is still useful as a fallback / for the README, but day-to-day Linear ops go through MCP.
 
@@ -208,6 +211,7 @@ The skill as written shows `curl` against Linear's GraphQL endpoint. **In this p
 - [ ] **Step 1: Create one issue per phase**
 
 For each row in the phase table, call `mcp__claude_ai_Linear__save_issue` with:
+
 - `teamId`: from step 1
 - `projectId`: from step 1
 - `title`: e.g. `Phase 0 — Repo & scaffold`
@@ -229,22 +233,27 @@ Not strictly required for execution — only helpful so Linear's UI shows the or
 ### Task 0.1: Initialize Next.js project
 
 **Files:**
+
 - Create: project skeleton via CLI in `e:\GIT\JourneyAI\`
 
 - [ ] **Step 1: Confirm working directory is empty except for the brief and `docs/plan.md`**
 
 Run:
+
 ```powershell
 ls "e:\GIT\JourneyAI"
 ```
+
 Expected: `JourneyAI, boutique CRM Agency.md` and `docs\` only.
 
 - [ ] **Step 2: Scaffold Next.js into the current directory**
 
 Run:
+
 ```powershell
 pnpm create next-app@latest . --ts --tailwind --eslint --app --src-dir=false --import-alias "@/*" --use-pnpm
 ```
+
 When prompted "would you like to add the directory contents to the existing app?" answer **Yes**. Accept defaults for all other prompts (including Turbopack for dev — leave it on).
 
 Expected: `package.json`, `app/`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts` (or v4 inline config) created. No errors.
@@ -252,14 +261,17 @@ Expected: `package.json`, `app/`, `next.config.ts`, `tsconfig.json`, `tailwind.c
 - [ ] **Step 3: Verify dev server boots**
 
 Run:
+
 ```powershell
 pnpm dev
 ```
+
 Open http://localhost:3000 — should see the default Next.js starter page. Ctrl+C to stop.
 
 - [ ] **Step 4: Configure `package.json` scripts**
 
 Replace `scripts` block in `package.json` with:
+
 ```json
 "scripts": {
   "dev": "next dev",
@@ -270,16 +282,19 @@ Replace `scripts` block in `package.json` with:
   "format": "prettier --write ."
 }
 ```
+
 The `start` script uses `$PORT` so Railway can inject its port.
 
 - [ ] **Step 5: Add Prettier**
 
 Run:
+
 ```powershell
 pnpm add -D prettier prettier-plugin-tailwindcss
 ```
 
 Create `.prettierrc`:
+
 ```json
 {
   "semi": true,
@@ -292,6 +307,7 @@ Create `.prettierrc`:
 ```
 
 Create `.prettierignore`:
+
 ```
 .next
 node_modules
@@ -306,6 +322,7 @@ In `tsconfig.json` ensure `"strict": true` and add `"noUncheckedIndexedAccess": 
 - [ ] **Step 7: Initialize git**
 
 Run:
+
 ```powershell
 git init
 git add .
@@ -319,14 +336,17 @@ git commit -m "chore: scaffold next.js + ts + tailwind"
 ### Task 1.1: Install Clay DESIGN.md
 
 **Files:**
+
 - Create: `DESIGN.md` (via CLI)
 
 - [ ] **Step 1: Install the Clay design system**
 
 Run:
+
 ```powershell
 npx getdesign@latest add clay
 ```
+
 This drops `DESIGN.md` at project root. Read it once — it defines: colour philosophy (warm earth tones + bold accents), organic blob shapes, hard offset shadows (e.g. `8px 8px 0 #000`), rotateZ(-1deg → 1deg) hover, generous border-radius (24–48px), bold display type + neutral body type.
 
 - [ ] **Step 2: Commit**
@@ -339,20 +359,24 @@ git commit -m "chore: add Clay DESIGN.md"
 ### Task 1.2: Install shadcn/ui primitives
 
 **Files:**
+
 - Create: `components/ui/button.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx`, `label.tsx`, `card.tsx`
 - Create: `lib/utils.ts`
 
 - [ ] **Step 1: Init shadcn**
 
 Run:
+
 ```powershell
 pnpm dlx shadcn@latest init
 ```
+
 Choose: style **New York**, base color **Neutral** (we'll override), CSS variables **Yes**.
 
 - [ ] **Step 2: Add primitives**
 
 Run:
+
 ```powershell
 pnpm dlx shadcn@latest add button input textarea select label card
 ```
@@ -364,6 +388,7 @@ pnpm dlx shadcn@latest add button input textarea select label card
 ### Task 1.3: Apply Journey AI brand tokens
 
 **Files:**
+
 - Modify: `app/globals.css`
 
 - [ ] **Step 1: Replace the shadcn token block in `app/globals.css`**
@@ -375,8 +400,8 @@ Replace the existing token block with this exact content (preserving any `@impor
 ```css
 :root {
   /* Surfaces */
-  --background: oklch(0.985 0.005 80);      /* near-white warm */
-  --foreground: oklch(0.18 0.02 50);        /* deep warm charcoal */
+  --background: oklch(0.985 0.005 80); /* near-white warm */
+  --foreground: oklch(0.18 0.02 50); /* deep warm charcoal */
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0.02 50);
@@ -385,26 +410,26 @@ Replace the existing token block with this exact content (preserving any `@impor
   --popover-foreground: oklch(0.18 0.02 50);
 
   /* Brand */
-  --primary: oklch(0.665 0.18 39);          /* #E8642A Journey AI orange */
+  --primary: oklch(0.665 0.18 39); /* #E8642A Journey AI orange */
   --primary-foreground: oklch(0.99 0 0);
 
-  --secondary: oklch(0.96 0.01 70);         /* warm cream */
-  --secondary-foreground: oklch(0.20 0.02 50);
+  --secondary: oklch(0.96 0.01 70); /* warm cream */
+  --secondary-foreground: oklch(0.2 0.02 50);
 
   --muted: oklch(0.95 0.01 70);
   --muted-foreground: oklch(0.45 0.02 50);
 
   --accent: oklch(0.96 0.02 60);
-  --accent-foreground: oklch(0.20 0.02 50);
+  --accent-foreground: oklch(0.2 0.02 50);
 
-  --destructive: oklch(0.55 0.20 25);
+  --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.90 0.01 70);
-  --input: oklch(0.90 0.01 70);
+  --border: oklch(0.9 0.01 70);
+  --input: oklch(0.9 0.01 70);
   --ring: oklch(0.665 0.18 39);
 
-  --radius: 1.25rem;  /* Clay: generous radius */
+  --radius: 1.25rem; /* Clay: generous radius */
 
   /* Clay-specific design tokens */
   --shadow-clay: 6px 6px 0 oklch(0.18 0.02 50);
@@ -413,7 +438,7 @@ Replace the existing token block with this exact content (preserving any `@impor
 }
 
 .dark {
-  --background: oklch(0.15 0.02 50);        /* deep warm dark — used in HERO */
+  --background: oklch(0.15 0.02 50); /* deep warm dark — used in HERO */
   --foreground: oklch(0.98 0.005 80);
 
   --card: oklch(0.18 0.02 50);
@@ -422,19 +447,19 @@ Replace the existing token block with this exact content (preserving any `@impor
   --popover: oklch(0.18 0.02 50);
   --popover-foreground: oklch(0.98 0.005 80);
 
-  --primary: oklch(0.72 0.18 42);           /* slightly brighter on dark */
+  --primary: oklch(0.72 0.18 42); /* slightly brighter on dark */
   --primary-foreground: oklch(0.15 0.02 50);
 
   --secondary: oklch(0.22 0.02 50);
   --secondary-foreground: oklch(0.98 0.005 80);
 
   --muted: oklch(0.22 0.02 50);
-  --muted-foreground: oklch(0.70 0.01 70);
+  --muted-foreground: oklch(0.7 0.01 70);
 
   --accent: oklch(0.22 0.02 50);
   --accent-foreground: oklch(0.98 0.005 80);
 
-  --destructive: oklch(0.60 0.20 25);
+  --destructive: oklch(0.6 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
 
   --border: oklch(0.28 0.02 50);
@@ -513,6 +538,7 @@ git commit -m "feat(design): apply journey ai brand tokens + clay utilities"
 ### Task 1.4: Typography via next/font
 
 **Files:**
+
 - Modify: `app/layout.tsx`
 - Modify: `app/globals.css`
 
@@ -542,6 +568,7 @@ const inter = Inter({
 ```
 
 Apply both variables on `<html>`:
+
 ```tsx
 <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
 ```
@@ -549,6 +576,7 @@ Apply both variables on `<html>`:
 - [ ] **Step 3: Map fonts to Tailwind in `globals.css`**
 
 Inside the `@theme inline` block in `globals.css`, add:
+
 ```css
 --font-sans: var(--font-sans);
 --font-display: var(--font-display);
@@ -563,7 +591,8 @@ In `globals.css`, ensure `body` uses sans by default and add a `.font-display` u
   body {
     font-family: var(--font-sans), system-ui, sans-serif;
   }
-  h1, h2 {
+  h1,
+  h2 {
     font-family: var(--font-display), Georgia, serif;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -581,6 +610,7 @@ git commit -m "feat(design): wire fraunces + inter via next/font"
 ### Task 1.5: Write `brand.md`
 
 **Files:**
+
 - Create: `brand.md`
 
 - [ ] **Step 1: Document the brand**
@@ -643,6 +673,7 @@ git commit -m "docs: write brand.md"
 ### Task 2.1: Site-wide config
 
 **Files:**
+
 - Create: `content/site.ts`
 
 - [ ] **Step 1: Create `content/site.ts`**
@@ -681,6 +712,7 @@ export type NavItem = (typeof site.nav)[number];
 ### Task 2.2: Service data model
 
 **Files:**
+
 - Create: `content/services.ts`
 
 - [ ] **Step 1: Define the `Service` type and populate all four services**
@@ -695,19 +727,19 @@ export type ServiceSlug =
 export type Service = {
   slug: ServiceSlug;
   title: string;
-  tag: string;             // e.g. "2 WEEKS · FIXED SCOPE · PRICING ON REQUEST"
-  duration: string;        // e.g. "2 weeks"
-  cardLine: string;        // short overview-card description
-  cardSummary: string;     // longer paragraph for overview card
+  tag: string; // e.g. "2 WEEKS · FIXED SCOPE · PRICING ON REQUEST"
+  duration: string; // e.g. "2 weeks"
+  cardLine: string; // short overview-card description
+  cardSummary: string; // longer paragraph for overview card
   bestFor: string;
   ctaText: string;
   problem: {
     headline: string;
-    body: string[];        // paragraphs
+    body: string[]; // paragraphs
   };
-  whoFor: string[];        // bullet list
+  whoFor: string[]; // bullet list
   process: {
-    label: string;         // "Week 1 — Discovery and Async Review"
+    label: string; // "Week 1 — Discovery and Async Review"
     steps: string[];
   }[];
   deliverables: string[];
@@ -715,7 +747,7 @@ export type Service = {
     headline: string;
     body: string;
   };
-  ctaNote?: string;        // e.g. travel-costs note
+  ctaNote?: string; // e.g. travel-costs note
 };
 
 export const services: Service[] = [
@@ -802,6 +834,7 @@ git commit -m "feat(content): service + site data model"
 ### Task 2.3: Remaining page content
 
 **Files:**
+
 - Create: `content/home.ts`, `content/about.ts`, `content/who-i-work-with.ts`, `content/credentials.ts`
 
 - [ ] **Step 1: `content/home.ts`**
@@ -834,12 +867,14 @@ git commit -m "feat(content): home, about, who-i-work-with copy"
 ### Task 3.1: Root layout & metadata
 
 **Files:**
+
 - Modify: `app/layout.tsx`
 - Create: `lib/seo.ts`
 
 - [ ] **Step 1: SEO helper**
 
 Create `lib/seo.ts`:
+
 ```ts
 import type { Metadata } from "next";
 import { site } from "@/content/site";
@@ -851,12 +886,7 @@ type BuildMetadata = {
   ogImage?: string;
 };
 
-export function buildMetadata({
-  title,
-  description,
-  path,
-  ogImage,
-}: BuildMetadata): Metadata {
+export function buildMetadata({ title, description, path, ogImage }: BuildMetadata): Metadata {
   const url = `${site.url}${path}`;
   const fullTitle = path === "/" ? title : `${title} — ${site.name}`;
 
@@ -886,6 +916,7 @@ export function buildMetadata({
 - [ ] **Step 2: Root layout**
 
 Replace `app/layout.tsx` with:
+
 ```tsx
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
@@ -919,7 +950,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body className="bg-background text-foreground min-h-screen antialiased">
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
@@ -932,6 +963,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ### Task 3.2: Site header
 
 **Files:**
+
 - Create: `components/layout/site-header.tsx`, `mobile-nav.tsx`
 
 - [ ] **Step 1: `site-header.tsx`** (server component)
@@ -943,7 +975,7 @@ import { MobileNav } from "./mobile-nav";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur">
+    <header className="border-border bg-background/85 sticky top-0 z-40 w-full border-b backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="font-display text-xl font-semibold tracking-tight">
           {site.name}
@@ -953,7 +985,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground text-sm transition-colors"
             >
               {item.label}
             </Link>
@@ -977,6 +1009,7 @@ Run `pnpm dev`, view `/` — header should show "Journey AI" + 4 nav links on de
 ### Task 3.3: Site footer
 
 **Files:**
+
 - Create: `components/layout/site-footer.tsx`
 
 - [ ] **Step 1: Server component**
@@ -987,11 +1020,11 @@ import { site } from "@/content/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-32 border-t border-border bg-secondary">
+    <footer className="border-border bg-secondary mt-32 border-t">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
         <div>
           <p className="font-display text-2xl font-semibold">{site.name}</p>
-          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+          <p className="text-muted-foreground mt-2 max-w-sm text-sm">
             Boutique CRM consultancy run by Salomé Gozalishvili.
           </p>
         </div>
@@ -1010,19 +1043,19 @@ export function SiteFooter() {
           <a href={`mailto:${site.email}`} className="hover:text-primary">
             {site.email}
           </a>
-          <p className="mt-2 text-muted-foreground">{site.location}</p>
+          <p className="text-muted-foreground mt-2">{site.location}</p>
           <a
             href={site.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-block hover:text-primary"
+            className="hover:text-primary mt-2 inline-block"
           >
             LinkedIn
           </a>
         </div>
       </div>
-      <div className="border-t border-border">
-        <p className="mx-auto max-w-6xl px-6 py-4 text-xs text-muted-foreground">
+      <div className="border-border border-t">
+        <p className="text-muted-foreground mx-auto max-w-6xl px-6 py-4 text-xs">
           © {new Date().getFullYear()} {site.name}. {site.domain}
         </p>
       </div>
@@ -1045,6 +1078,7 @@ git commit -m "feat(layout): root layout, header, footer, mobile nav"
 ### Task 4.1: Reusable section components
 
 **Files:**
+
 - Create: `components/sections/hero.tsx`
 - Create: `components/sections/credentials-bar.tsx`
 - Create: `components/sections/three-pillars.tsx`
@@ -1066,10 +1100,8 @@ export function Hero({ headline, subhead, supporting, cta }: HeroProps) {
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
           {headline}
         </h1>
-        <p className="mt-6 text-lg text-muted-foreground md:text-xl">{subhead}</p>
-        <p className="mt-6 max-w-3xl text-base text-muted-foreground md:text-lg">
-          {supporting}
-        </p>
+        <p className="text-muted-foreground mt-6 text-lg md:text-xl">{subhead}</p>
+        <p className="text-muted-foreground mt-6 max-w-3xl text-base md:text-lg">{supporting}</p>
         <Button asChild size="lg" className="mt-10">
           <Link href={cta.href}>{cta.label}</Link>
         </Button>
@@ -1105,6 +1137,7 @@ git commit -m "feat(sections): reusable section components"
 ### Task 4.2: Home page assembly
 
 **Files:**
+
 - Modify: `app/page.tsx`
 
 - [ ] **Step 1: Compose the page**
@@ -1139,10 +1172,7 @@ export default function HomePage() {
       <CredentialsBar items={site.credentials} />
 
       <section className="mx-auto max-w-4xl px-6 py-24">
-        <SectionHeading
-          title={home.whatIDo.heading}
-          intro={home.whatIDo.body}
-        />
+        <SectionHeading title={home.whatIDo.heading} intro={home.whatIDo.body} />
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
@@ -1150,10 +1180,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-24">
-        <SectionHeading
-          title={home.whoThisIsFor.heading}
-          intro={home.whoThisIsFor.body}
-        />
+        <SectionHeading title={home.whoThisIsFor.heading} intro={home.whoThisIsFor.body} />
         <p className="mt-6 font-medium">This is for you if:</p>
         <BulletList items={home.whoThisIsFor.bullets} className="mt-4" />
       </section>
@@ -1179,6 +1206,7 @@ export default function HomePage() {
 - [ ] **Step 2: Visual check on 3 viewports**
 
 Run `pnpm dev`, scroll through `/` at three browser widths:
+
 - **375px** (devtools → iPhone SE) — hero h1 must wrap correctly with no overflow, CTA visible without scrolling past hero, credentials bar wraps to multiple lines cleanly, pillars stack to a single column, service cards stack vertically.
 - **768px** (iPad portrait) — pillars become 3-up, services become 2-up, hamburger turns into horizontal nav.
 - **1280px** (desktop) — full layout.
@@ -1199,11 +1227,13 @@ git commit -m "feat(home): assemble home page"
 ### Task 5.1: Build `/about`
 
 **Files:**
+
 - Create: `app/about/page.tsx`
 
 - [ ] **Step 1: Compose**
 
 Use the same section primitives. Structure:
+
 1. Page headline (H1, `font-display`, max-w-4xl)
 2. Opening paragraph (who I am)
 3. Section: "What I actually know how to do." — 5 sub-headings (CRM strategy, Braze at scale, ML reactivation, Working with your team, Cross-functional CRM) — body paragraphs each.
@@ -1241,6 +1271,7 @@ git commit -m "feat(about): assemble about page"
 ### Task 6.1: Services overview (`/services`)
 
 **Files:**
+
 - Create: `app/services/page.tsx`
 
 - [ ] **Step 1: Compose**
@@ -1264,9 +1295,9 @@ export default function ServicesPage() {
         <h1 className="font-display text-5xl font-semibold tracking-tight md:text-6xl">
           Four ways to work together.
         </h1>
-        <p className="mt-6 text-lg text-muted-foreground">
-          Every engagement is fixed scope and designed to produce a concrete output your
-          team can act on immediately. Pricing on request.
+        <p className="text-muted-foreground mt-6 text-lg">
+          Every engagement is fixed scope and designed to produce a concrete output your team can
+          act on immediately. Pricing on request.
         </p>
       </section>
       <section className="mx-auto max-w-6xl px-6 pb-24">
@@ -1294,6 +1325,7 @@ git commit -m "feat(services): overview page"
 ### Task 6.2: Service detail components
 
 **Files:**
+
 - Create: `components/sections/process-steps.tsx`
 - Create: `components/sections/deliverables-list.tsx`
 - Create: `components/sections/outcome-block.tsx`
@@ -1314,6 +1346,7 @@ git commit -m "feat(sections): service-detail building blocks"
 ### Task 6.3: Dynamic service page (`/services/[slug]`)
 
 **Files:**
+
 - Create: `app/services/[slug]/page.tsx`
 
 - [ ] **Step 1: `generateStaticParams` + `generateMetadata`**
@@ -1334,11 +1367,7 @@ export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: ServiceSlug }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: ServiceSlug }> }) {
   const { slug } = await params;
   const service = getService(slug);
   if (!service) return {};
@@ -1365,18 +1394,18 @@ export default async function ServiceDetailPage({
   return (
     <>
       <section className="mx-auto max-w-4xl px-6 pt-24 pb-12">
-        <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+        <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
           {service.tag}
         </p>
-        <h1 className="mt-4 font-display text-5xl font-semibold tracking-tight md:text-6xl">
+        <h1 className="font-display mt-4 text-5xl font-semibold tracking-tight md:text-6xl">
           {service.title}
         </h1>
-        <p className="mt-6 text-lg text-muted-foreground">{service.cardLine}</p>
+        <p className="text-muted-foreground mt-6 text-lg">{service.cardLine}</p>
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-12">
         <SectionHeading title={service.problem.headline} />
-        <div className="mt-6 space-y-4 text-lg text-muted-foreground">
+        <div className="text-muted-foreground mt-6 space-y-4 text-lg">
           {service.problem.body.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -1399,21 +1428,18 @@ export default async function ServiceDetailPage({
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-12">
-        <OutcomeBlock
-          headline={service.outcome.headline}
-          body={service.outcome.body}
-        />
+        <OutcomeBlock headline={service.outcome.headline} body={service.outcome.body} />
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-24 text-center">
-        <p className="text-lg text-muted-foreground">
+        <p className="text-muted-foreground text-lg">
           Pricing on request. Free 30-minute scoping call first.
           {service.ctaNote ? ` ${service.ctaNote}` : ""}
         </p>
         <Button asChild className="mt-6" size="lg">
           <Link href="/contact">{service.ctaText} →</Link>
         </Button>
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="text-muted-foreground mt-4 text-sm">
           <a href={`mailto:${site.email}`} className="hover:text-primary">
             {site.email}
           </a>
@@ -1427,6 +1453,7 @@ export default async function ServiceDetailPage({
 - [ ] **Step 3: Verify all four service pages render at all viewports**
 
 Run `pnpm dev`. Visit each path at 375px, 768px, and 1280px:
+
 - `/services/crm-audit-sprint`
 - `/services/reactivation-strategy-build`
 - `/services/crm-strategy-workshop`
@@ -1448,6 +1475,7 @@ git commit -m "feat(services): dynamic detail pages"
 ### Task 7.1: Build `/who-i-work-with`
 
 **Files:**
+
 - Create: `app/who-i-work-with/page.tsx`
 
 - [ ] **Step 1: Compose**
@@ -1470,6 +1498,7 @@ git commit -m "feat(wiww): who i work with page"
 ### Task 8.1: Enquiry schema
 
 **Files:**
+
 - Create: `lib/schemas/enquiry.ts`
 
 - [ ] **Step 1: Install Zod and React Hook Form**
@@ -1511,6 +1540,7 @@ export type EnquiryInput = z.infer<typeof enquirySchema>;
 ### Task 8.2: Email integration
 
 **Files:**
+
 - Create: `lib/email.ts`
 - Create: `.env.example`
 
@@ -1575,6 +1605,7 @@ export async function sendEnquiry(input: EnquiryInput) {
 ### Task 8.3: Server action
 
 **Files:**
+
 - Create: `app/contact/actions.ts`
 
 - [ ] **Step 1: Action**
@@ -1608,7 +1639,8 @@ export async function submitEnquiry(
     console.error(err);
     return {
       status: "error",
-      message: "Something went wrong sending your enquiry. Please email salome@playerjourneyai.com directly.",
+      message:
+        "Something went wrong sending your enquiry. Please email salome@playerjourneyai.com directly.",
     };
   }
 }
@@ -1617,6 +1649,7 @@ export async function submitEnquiry(
 ### Task 8.4: Enquiry form component
 
 **Files:**
+
 - Create: `components/forms/enquiry-form.tsx`
 
 - [ ] **Step 1: Client component**
@@ -1636,6 +1669,7 @@ Accessibility: every input has `<Label htmlFor>`. Errors are associated via `ari
 ### Task 8.5: Contact page
 
 **Files:**
+
 - Create: `app/contact/page.tsx`
 
 - [ ] **Step 1: Compose**
@@ -1659,9 +1693,9 @@ export default function ContactPage() {
         <h1 className="font-display text-5xl font-semibold tracking-tight md:text-6xl">
           Let's talk.
         </h1>
-        <p className="mt-6 text-lg text-muted-foreground">
-          A 30-minute scoping call. No pitch. Just an honest conversation about where your
-          lifecycle is and what it could be.
+        <p className="text-muted-foreground mt-6 text-lg">
+          A 30-minute scoping call. No pitch. Just an honest conversation about where your lifecycle
+          is and what it could be.
         </p>
       </section>
 
@@ -1671,7 +1705,7 @@ export default function ContactPage() {
             {site.email}
           </a>
         </h2>
-        <p className="mt-2 text-muted-foreground">
+        <p className="text-muted-foreground mt-2">
           <a
             href={site.linkedin}
             target="_blank"
@@ -1681,18 +1715,24 @@ export default function ContactPage() {
             LinkedIn
           </a>
         </p>
-        <p className="mt-2 text-muted-foreground">
+        <p className="text-muted-foreground mt-2">
           Based in {site.location}. Working with clients across Europe and globally.
         </p>
       </section>
 
       <section className="mx-auto max-w-3xl px-6 py-12">
         <h2 className="font-display text-3xl font-semibold">How it works.</h2>
-        <ol className="mt-6 list-decimal space-y-3 pl-6 text-muted-foreground">
-          <li>Fill in the form below — the more detail you give, the more useful our first call will be</li>
+        <ol className="text-muted-foreground mt-6 list-decimal space-y-3 pl-6">
+          <li>
+            Fill in the form below — the more detail you give, the more useful our first call will
+            be
+          </li>
           <li>I respond within 48 hours on working days</li>
           <li>We book a free 30-minute scoping call</li>
-          <li>On the call, I understand your situation and recommend the right engagement if there is one</li>
+          <li>
+            On the call, I understand your situation and recommend the right engagement if there is
+            one
+          </li>
           <li>If it is a good fit, I send a proposal within 3 working days</li>
         </ol>
       </section>
@@ -1721,6 +1761,7 @@ SITE_URL=http://localhost:3000
 - [ ] **Step 2: Submit a real enquiry**
 
 `pnpm dev` → /contact → fill all required fields → submit. Confirm:
+
 - Validation triggers on empty required fields (client-side)
 - Submission shows the confirmation message
 - Email arrives at the test inbox with all fields populated
@@ -1743,6 +1784,7 @@ git commit -m "feat(contact): enquiry form + server action + resend"
 ### Task 9.1: Sitemap and robots
 
 **Files:**
+
 - Create: `app/sitemap.ts`, `app/robots.ts`
 
 - [ ] **Step 1: `app/sitemap.ts`**
@@ -1760,10 +1802,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${base}/services/${s.slug}`,
     lastModified: now,
   }));
-  return [
-    ...staticPaths.map((p) => ({ url: `${base}${p}`, lastModified: now })),
-    ...serviceUrls,
-  ];
+  return [...staticPaths.map((p) => ({ url: `${base}${p}`, lastModified: now })), ...serviceUrls];
 }
 ```
 
@@ -1784,6 +1823,7 @@ export default function robots(): MetadataRoute.Robots {
 ### Task 9.2: OpenGraph image
 
 **Files:**
+
 - Create: `app/opengraph-image.tsx`
 
 - [ ] **Step 1: Dynamic OG image**
@@ -1797,6 +1837,7 @@ After build, hit `http://localhost:3000/opengraph-image` — should return a PNG
 ### Task 9.3: 404 page
 
 **Files:**
+
 - Create: `app/not-found.tsx`
 
 - [ ] **Step 1: Branded 404**
@@ -1808,13 +1849,11 @@ import { Button } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <section className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-start justify-center px-6 py-24">
-      <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-        404
-      </p>
-      <h1 className="mt-4 font-display text-5xl font-semibold tracking-tight">
+      <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">404</p>
+      <h1 className="font-display mt-4 text-5xl font-semibold tracking-tight">
         That page does not exist.
       </h1>
-      <p className="mt-6 text-lg text-muted-foreground">
+      <p className="text-muted-foreground mt-6 text-lg">
         Possibly it never did. Either way — let me point you somewhere useful.
       </p>
       <Button asChild className="mt-8" size="lg">
@@ -1830,10 +1869,11 @@ export default function NotFound() {
 - [ ] **Step 1: Skip link**
 
 Add a skip link at the top of `<body>` in `app/layout.tsx`:
+
 ```tsx
 <a
   href="#main"
-  className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+  className="focus:bg-primary focus:text-primary-foreground sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:px-3 focus:py-2"
 >
   Skip to content
 </a>
@@ -1844,6 +1884,7 @@ Add a skip link at the top of `<body>` in `app/layout.tsx`:
 In Chrome devtools → Lighthouse → Accessibility. Target: ≥ 95.
 
 Common things to fix:
+
 - Image alt text (Salomé photo: "Salomé Gozalishvili speaking at GDC 2026")
 - Form labels (already done)
 - Heading order (no h2 before h1, no h4 jumping after h2)
@@ -1852,6 +1893,7 @@ Common things to fix:
 - [ ] **Step 3: Run Lighthouse performance**
 
 Target: ≥ 95 mobile, ≥ 98 desktop. If below, check for:
+
 - LCP image: hero is text — should be excellent
 - Unused JS: should be minimal (only form is client)
 - Font preload: `next/font` handles automatically
@@ -1863,6 +1905,7 @@ Target: ≥ 95 mobile, ≥ 98 desktop. If below, check for:
 ```powershell
 pnpm build
 ```
+
 Expected: build succeeds, all routes statically generated (○ symbols for /, /about, /services, /services/[slug], /who-i-work-with, /contact — only /contact will be λ/ƒ if server action). Zero TS or lint errors.
 
 - [ ] **Step 2: Test production locally**
@@ -1870,6 +1913,7 @@ Expected: build succeeds, all routes statically generated (○ symbols for /, /a
 ```powershell
 pnpm start
 ```
+
 Visit `http://localhost:3000`, walk every page, submit the form. Should match dev experience.
 
 - [ ] **Step 3: Commit**
@@ -1888,19 +1932,21 @@ This phase exists because the brief calls for a site that works on real phones h
 ### Task 9b.1: Tailwind breakpoint policy (locked, document once)
 
 **Files:**
+
 - Modify: `docs/plan.md` (no code yet)
 
 Standard Tailwind v4 breakpoints govern the whole site:
 
-| Breakpoint | Min width | Used for |
-|---|---|---|
-| (none) | 0px | Base styles = **mobile-first**. Single column. Stacked nav. Larger touch targets. |
-| `sm:` | 640px | Larger phones / small tablets in portrait. Minor type-size bumps. |
-| `md:` | 768px | Tablet portrait / small laptop. Two-column layouts unlock. Horizontal nav replaces hamburger. |
-| `lg:` | 1024px | Desktop. Three-column grids (e.g. Three Pillars). |
-| `xl:` | 1280px | Wide desktop. Hero type maxes out here. |
+| Breakpoint | Min width | Used for                                                                                      |
+| ---------- | --------- | --------------------------------------------------------------------------------------------- |
+| (none)     | 0px       | Base styles = **mobile-first**. Single column. Stacked nav. Larger touch targets.             |
+| `sm:`      | 640px     | Larger phones / small tablets in portrait. Minor type-size bumps.                             |
+| `md:`      | 768px     | Tablet portrait / small laptop. Two-column layouts unlock. Horizontal nav replaces hamburger. |
+| `lg:`      | 1024px    | Desktop. Three-column grids (e.g. Three Pillars).                                             |
+| `xl:`      | 1280px    | Wide desktop. Hero type maxes out here.                                                       |
 
 **Rules:**
+
 1. Always write base styles for **mobile first**, then add `md:` / `lg:` overrides — never the other way around.
 2. Hamburger nav is shown `< md`, horizontal nav `≥ md`. There's no in-between.
 3. Touch targets (buttons, links inside nav, form inputs) are minimum 44×44px — enforced via `min-h-11 min-w-11` on interactive elements where padding alone isn't enough.
@@ -1912,6 +1958,7 @@ Standard Tailwind v4 breakpoints govern the whole site:
 ### Task 9b.2: Install Playwright + axe
 
 **Files:**
+
 - Create: `playwright.config.ts`
 - Create: `tests/e2e/` (folder)
 - Modify: `package.json` (scripts), `.gitignore` (test-results/, playwright-report/)
@@ -1922,6 +1969,7 @@ Standard Tailwind v4 breakpoints govern the whole site:
 pnpm add -D @playwright/test @axe-core/playwright
 pnpm exec playwright install --with-deps chromium webkit
 ```
+
 Skip Firefox — Chromium (Chrome/Edge market) + WebKit (Safari, including iOS) cover ~98% of visitors. WebKit is essential because iOS Safari is the canonical mobile target.
 
 - [ ] **Step 2: `playwright.config.ts`**
@@ -1948,9 +1996,15 @@ export default defineConfig({
   },
   projects: [
     { name: "mobile-iphone", use: { ...devices["iPhone 13"] } },
-    { name: "tablet-ipad",   use: { ...devices["iPad (gen 7)"] } },
-    { name: "desktop-1280",  use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
-    { name: "desktop-1920",  use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } } },
+    { name: "tablet-ipad", use: { ...devices["iPad (gen 7)"] } },
+    {
+      name: "desktop-1280",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: "desktop-1920",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } },
+    },
     { name: "mobile-safari", use: { ...devices["iPhone 13"], browserName: "webkit" } },
   ],
 });
@@ -1959,6 +2013,7 @@ export default defineConfig({
 - [ ] **Step 3: `package.json` scripts**
 
 Add:
+
 ```json
 "test:e2e": "playwright test",
 "test:e2e:ui": "playwright test --ui",
@@ -1969,6 +2024,7 @@ Add:
 - [ ] **Step 4: `.gitignore`**
 
 Append:
+
 ```
 # Playwright
 /test-results/
@@ -1980,6 +2036,7 @@ Append:
 ### Task 9b.3: Responsive spec — every page × every viewport
 
 **Files:**
+
 - Create: `tests/e2e/responsive.spec.ts`
 
 - [ ] **Step 1: Universal assertions**
@@ -2064,6 +2121,7 @@ Run the suite **only** against `--project=mobile-iphone --project=tablet-ipad --
 ### Task 9b.4: Navigation spec
 
 **Files:**
+
 - Create: `tests/e2e/nav.spec.ts`
 
 - [ ] **Step 1: Assert hamburger behaviour**
@@ -2104,6 +2162,7 @@ test.describe("mobile navigation", () => {
 ### Task 9b.5: Enquiry form spec
 
 **Files:**
+
 - Create: `tests/e2e/enquiry-form.spec.ts`
 
 - [ ] **Step 1: Validate, submit, see confirmation**
@@ -2119,9 +2178,11 @@ test.describe("enquiry form", () => {
     await page.getByLabel("Industry").fill("Fintech");
     await page.getByLabel("Your role").fill("Head of CRM");
     await page.getByLabel(/reach you/i).fill("ana@tbcbank.ge");
-    await page.getByLabel(/biggest CRM/i).fill(
-      "Reactivation is flat. Push CTRs dropped 40% last quarter. Tried generic win-back, no movement.",
-    );
+    await page
+      .getByLabel(/biggest CRM/i)
+      .fill(
+        "Reactivation is flat. Push CTRs dropped 40% last quarter. Tried generic win-back, no movement.",
+      );
     await page.getByLabel(/Which service/i).selectOption("CRM Audit Sprint");
     await page.getByRole("button", { name: /send my enquiry/i }).click();
     await expect(page.getByText(/thank you/i)).toBeVisible({ timeout: 10_000 });
@@ -2159,21 +2220,25 @@ test.describe("enquiry form", () => {
 ```
 
 **Note on email-sending in tests:** the form-submit test should run in a mode that does NOT actually email Salomé. Options:
+
 1. Use `RESEND_API_KEY=test-key` in `.env.test` and stub `lib/email.ts` to no-op when `NODE_ENV === "test"` or `process.env.PLAYWRIGHT_TEST === "1"`. Cleanest.
 2. Use Resend's sandbox keys (Resend supports test API keys that don't send).
 
 Pick option 1. Add a guard at the top of `sendEnquiry()`:
+
 ```ts
 if (process.env.PLAYWRIGHT_TEST === "1") {
   console.log("[test] enquiry skipped:", input.company);
   return;
 }
 ```
+
 And set `PLAYWRIGHT_TEST=1` in `playwright.config.ts`'s `webServer.env`.
 
 ### Task 9b.6: Accessibility spec (axe)
 
 **Files:**
+
 - Create: `tests/e2e/a11y.spec.ts`
 
 - [ ] **Step 1: Audit every page**
@@ -2182,7 +2247,14 @@ And set `PLAYWRIGHT_TEST=1` in `playwright.config.ts`'s `webServer.env`.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const PAGES = ["/", "/about", "/services", "/services/crm-audit-sprint", "/who-i-work-with", "/contact"];
+const PAGES = [
+  "/",
+  "/about",
+  "/services",
+  "/services/crm-audit-sprint",
+  "/who-i-work-with",
+  "/contact",
+];
 
 for (const path of PAGES) {
   test(`a11y: ${path}`, async ({ page }) => {
@@ -2201,6 +2273,7 @@ If any violation appears, fix it (most common: missing alt text, low contrast, m
 ### Task 9b.7: Visual regression baseline
 
 **Files:**
+
 - Create: `tests/e2e/visual.spec.ts`
 
 - [ ] **Step 1: Baseline screenshots**
@@ -2287,6 +2360,7 @@ Verify with `gh repo view --web`.
 ### Task 10.2: Railway service config
 
 **Files:**
+
 - Create: `railway.json`
 
 - [ ] **Step 1: `railway.json`**
@@ -2354,16 +2428,18 @@ In Resend dashboard → Domains → Add `playerjourneyai.com` → set DKIM/SPF r
 ### Task 10.5: README
 
 **Files:**
+
 - Modify: `README.md`
 
 - [ ] **Step 1: Replace default README**
 
-```markdown
+````markdown
 # Journey AI
 
 playerjourneyai.com — boutique CRM consultancy site for Salomé Gozalishvili.
 
 ## Stack
+
 - Next.js 15 (App Router)
 - TypeScript, Tailwind v4, shadcn/ui
 - Clay design system (DESIGN.md)
@@ -2371,13 +2447,16 @@ playerjourneyai.com — boutique CRM consultancy site for Salomé Gozalishvili.
 - Railway (hosting)
 
 ## Run locally
+
 ```bash
 pnpm install
 cp .env.example .env.local   # fill in RESEND_API_KEY etc.
 pnpm dev
 ```
+````
 
 ## Run tests
+
 ```bash
 pnpm test:e2e            # full responsive + a11y + form suite
 pnpm test:e2e:mobile     # iPhone + iPhone-Safari only (fast feedback)
@@ -2387,11 +2466,14 @@ pnpm test:e2e:ui         # interactive mode for debugging
 The Playwright suite gates every PR — responsive (375 / 768 / 1280 / 1920), accessibility (axe, WCAG 2.1 AA), navigation, and the enquiry form. See `tests/e2e/`.
 
 ## Edit content
+
 All copy lives in `content/`. Edit a service by changing one entry in `content/services.ts` — the overview card, detail page, sitemap, and metadata all flow from it.
 
 ## Deploy
+
 Pushes to `main` auto-deploy to Railway. Env vars are set in the Railway dashboard.
-```
+
+````
 
 - [ ] **Step 2: Final commit + push**
 
@@ -2399,7 +2481,7 @@ Pushes to `main` auto-deploy to Railway. Env vars are set in the Railway dashboa
 git add README.md
 git commit -m "docs: project readme"
 git push
-```
+````
 
 ---
 

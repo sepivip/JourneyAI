@@ -14,14 +14,14 @@ Adapted from Clay's design system (see [DESIGN.md](DESIGN.md)) — warm cream ca
 
 ## Colour
 
-| Token | Light | Dark (hero) | Source |
-|---|---|---|---|
-| `--background` | `oklch(0.99 0.018 90)` — warm near-white | `oklch(0.18 0.014 200)` — deep warm charcoal | Clay canvas `#fffaf0` / surface-dark `#0a1a1a` |
-| `--foreground` | `oklch(0.16 0 0)` — near-black ink | `oklch(0.985 0.005 80)` — warm near-white | Clay ink |
-| `--primary` | `oklch(0.665 0.184 39.5)` — **`#E8642A` Journey AI orange** | `oklch(0.72 0.18 42)` — brighter orange for AA contrast on dark | Journey AI brand |
-| `--secondary` / `--card` | warm cream surface ladder | dark elevated surfaces | Clay surface-soft / surface-card / surface-strong |
-| `--muted-foreground` | `oklch(0.55 0 0)` | `oklch(0.7 0.01 80)` | Clay muted |
-| `--border` | `oklch(0.91 0 0)` | `1px solid white at 10% alpha` | Clay hairline |
+| Token                    | Light                                                       | Dark (hero)                                                     | Source                                            |
+| ------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
+| `--background`           | `oklch(0.99 0.018 90)` — warm near-white                    | `oklch(0.18 0.014 200)` — deep warm charcoal                    | Clay canvas `#fffaf0` / surface-dark `#0a1a1a`    |
+| `--foreground`           | `oklch(0.16 0 0)` — near-black ink                          | `oklch(0.985 0.005 80)` — warm near-white                       | Clay ink                                          |
+| `--primary`              | `oklch(0.665 0.184 39.5)` — **`#E8642A` Journey AI orange** | `oklch(0.72 0.18 42)` — brighter orange for AA contrast on dark | Journey AI brand                                  |
+| `--secondary` / `--card` | warm cream surface ladder                                   | dark elevated surfaces                                          | Clay surface-soft / surface-card / surface-strong |
+| `--muted-foreground`     | `oklch(0.55 0 0)`                                           | `oklch(0.7 0.01 80)`                                            | Clay muted                                        |
+| `--border`               | `oklch(0.91 0 0)`                                           | `1px solid white at 10% alpha`                                  | Clay hairline                                     |
 
 Full token set lives in [app/globals.css](app/globals.css) under `:root` (light) and `.dark` (hero-scoped).
 
@@ -29,19 +29,28 @@ Full token set lives in [app/globals.css](app/globals.css) under `:root` (light)
 
 ## Typography
 
-- **Display:** Fraunces (h1, h2). Variable axis `opsz` for optical sizing. Loaded via `next/font/google` in `app/layout.tsx` as `--font-display`.
-- **Body:** Inter. Loaded as `--font-sans`.
-- **Mono:** JetBrains Mono. Loaded as `--font-mono`. Reserved for code / metric callouts — not used in marketing copy.
+Two layers of CSS variables here, kept distinct on purpose so they don't self-reference:
+
+| Layer | Variable | Source |
+|---|---|---|
+| `next/font` (set on `<html>`) | `--font-inter`, `--font-fraunces`, `--font-jetbrains-mono` | `app/layout.tsx` |
+| Tailwind/shadcn theme tokens | `--font-sans`, `--font-display`, `--font-mono` | `app/globals.css` `@theme inline` (maps to the layer above) |
+
+In components, use Tailwind utilities — `font-sans` / `font-display` / `font-mono`. Never reference the `next/font` raw variables directly.
+
+- **Display:** Fraunces (h1, h2). Variable axis `opsz` for optical sizing.
+- **Body:** Inter. Default for `body`, applied via `html { @apply font-sans }`.
+- **Mono:** JetBrains Mono. Reserved for code / metric callouts — not used in marketing copy.
 
 Hierarchy:
 
-| Use | Class |
-|---|---|
-| Page h1 | `font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight` |
-| Section h2 | `font-display text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight` |
-| Sub-heading h3 | `text-xl md:text-2xl font-semibold` (Inter, not Fraunces) |
-| Body | default Inter, `text-base md:text-lg` for long-form |
-| Eyebrow / tag | `text-xs font-medium tracking-widest uppercase text-muted-foreground` |
+| Use            | Class                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Page h1        | `font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight` |
+| Section h2     | `font-display text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight`             |
+| Sub-heading h3 | `text-xl md:text-2xl font-semibold` (Inter, not Fraunces)                                |
+| Body           | default Inter, `text-base md:text-lg` for long-form                                      |
+| Eyebrow / tag  | `text-xs font-medium tracking-widest uppercase text-muted-foreground`                    |
 
 ## Radius
 

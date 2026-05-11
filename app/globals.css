@@ -7,10 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-display: var(--font-display);
-  --font-heading: var(--font-display);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-display: var(--font-fraunces);
+  --font-heading: var(--font-fraunces);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,24 +58,24 @@
  * Primary is Journey AI orange #E8642A.
  */
 :root {
-  --background: oklch(0.99 0.018 90);      /* Clay #fffaf0 — warm near-white */
-  --foreground: oklch(0.16 0 0);           /* Clay #0a0a0a — near-black ink */
-  --card: oklch(0.97 0.025 85);            /* Clay surface-soft #faf5e8 */
+  --background: oklch(0.99 0.018 90); /* Clay #fffaf0 — warm near-white */
+  --foreground: oklch(0.16 0 0); /* Clay #0a0a0a — near-black ink */
+  --card: oklch(0.97 0.025 85); /* Clay surface-soft #faf5e8 */
   --card-foreground: oklch(0.16 0 0);
   --popover: oklch(0.99 0.018 90);
   --popover-foreground: oklch(0.16 0 0);
-  --primary: oklch(0.665 0.184 39.5);      /* Journey AI orange #E8642A */
+  --primary: oklch(0.665 0.184 39.5); /* Journey AI orange #E8642A */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.04 85);        /* Clay surface-card #f5f0e0 */
+  --secondary: oklch(0.95 0.04 85); /* Clay surface-card #f5f0e0 */
   --secondary-foreground: oklch(0.16 0 0);
   --muted: oklch(0.95 0.04 85);
-  --muted-foreground: oklch(0.55 0 0);     /* Clay muted #6a6a6a */
-  --accent: oklch(0.92 0.04 85);           /* Clay surface-strong #ebe6d6 */
+  --muted-foreground: oklch(0.55 0 0); /* Clay muted #6a6a6a */
+  --accent: oklch(0.92 0.04 85); /* Clay surface-strong #ebe6d6 */
   --accent-foreground: oklch(0.16 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0 0);               /* Clay hairline #e5e5e5 */
+  --border: oklch(0.91 0 0); /* Clay hairline #e5e5e5 */
   --input: oklch(0.91 0 0);
-  --ring: oklch(0.665 0.184 39.5);         /* brand orange focus ring */
+  --ring: oklch(0.665 0.184 39.5); /* brand orange focus ring */
   --surface-soft: oklch(0.97 0.025 85);
   --surface-card: oklch(0.95 0.04 85);
   --surface-strong: oklch(0.92 0.04 85);
@@ -84,7 +84,7 @@
   --chart-3: oklch(0.43 0 0);
   --chart-4: oklch(0.32 0 0);
   --chart-5: oklch(0.16 0 0);
-  --radius: 1.5rem;                         /* Clay xl = 24px */
+  --radius: 1.5rem; /* Clay xl = 24px */
   --sidebar: oklch(0.97 0.025 85);
   --sidebar-foreground: oklch(0.16 0 0);
   --sidebar-primary: oklch(0.665 0.184 39.5);
@@ -99,20 +99,27 @@
  * Dark mode — scoped to hero sections via <section className="dark">.
  * Background uses Clay's surface-dark #0a1a1a. Orange brightens slightly
  * for AA contrast against the dark surface.
+ *
+ * NOTE: we set background-color/color on `.dark` itself (not just override
+ * the CSS vars). Body's `bg-background`/`text-foreground` are resolved at
+ * body scope using the light values; a wrapped section needs to apply the
+ * dark vars to its own bg/color or its descendants render on the light bg.
  */
 .dark {
-  --background: oklch(0.18 0.014 200);     /* Clay surface-dark #0a1a1a */
-  --foreground: oklch(0.985 0.005 80);     /* warm near-white */
-  --card: oklch(0.22 0.014 200);           /* surface-dark-elevated */
+  background-color: var(--background);
+  color: var(--foreground);
+  --background: oklch(0.18 0.014 200); /* Clay surface-dark #0a1a1a */
+  --foreground: oklch(0.985 0.005 80); /* warm near-white */
+  --card: oklch(0.22 0.014 200); /* surface-dark-elevated */
   --card-foreground: oklch(0.985 0.005 80);
   --popover: oklch(0.22 0.014 200);
   --popover-foreground: oklch(0.985 0.005 80);
-  --primary: oklch(0.72 0.18 42);          /* brighter orange on dark */
+  --primary: oklch(0.72 0.18 42); /* brighter orange on dark */
   --primary-foreground: oklch(0.16 0 0);
   --secondary: oklch(0.22 0.014 200);
   --secondary-foreground: oklch(0.985 0.005 80);
   --muted: oklch(0.22 0.014 200);
-  --muted-foreground: oklch(0.7 0.01 80);  /* on-dark-soft */
+  --muted-foreground: oklch(0.7 0.01 80); /* on-dark-soft */
   --accent: oklch(0.22 0.014 200);
   --accent-foreground: oklch(0.985 0.005 80);
   --destructive: oklch(0.704 0.191 22.216);
