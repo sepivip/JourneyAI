@@ -31,10 +31,10 @@ Full token set lives in [app/globals.css](app/globals.css) under `:root` (light)
 
 Two layers of CSS variables here, kept distinct on purpose so they don't self-reference:
 
-| Layer | Variable | Source |
-|---|---|---|
-| `next/font` (set on `<html>`) | `--font-inter`, `--font-fraunces`, `--font-jetbrains-mono` | `app/layout.tsx` |
-| Tailwind/shadcn theme tokens | `--font-sans`, `--font-display`, `--font-mono` | `app/globals.css` `@theme inline` (maps to the layer above) |
+| Layer                         | Variable                                                   | Source                                                      |
+| ----------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `next/font` (set on `<html>`) | `--font-inter`, `--font-fraunces`, `--font-jetbrains-mono` | `app/layout.tsx`                                            |
+| Tailwind/shadcn theme tokens  | `--font-sans`, `--font-display`, `--font-mono`             | `app/globals.css` `@theme inline` (maps to the layer above) |
 
 In components, use Tailwind utilities — `font-sans` / `font-display` / `font-mono`. Never reference the `next/font` raw variables directly.
 

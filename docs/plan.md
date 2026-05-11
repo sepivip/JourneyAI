@@ -4,11 +4,11 @@
 
 **Goal:** Ship `playerjourneyai.com` — a 9-page boutique CRM consultancy site for Salomé Gozalishvili — built on a content-driven, type-safe stack so adding/editing services and pages is trivial for years.
 
-**Architecture:** Next.js 15 App Router + TypeScript + Tailwind v4 + shadcn/ui primitives, styled to the Clay DESIGN.md visual language (organic shapes, soft gradients, hard shadows, playful rotateZ hover, Journey AI orange `#E8642A`). All site copy and service definitions live in typed content files under `content/`. Pages are server-rendered (SSG) for SEO & performance; the contact form is a server action that emails Salomé via Resend. Deployed to Railway from a private GitHub repo `JourneyAI` (same name).
+**Architecture:** Next.js 16 App Router + TypeScript + Tailwind v4 + shadcn (base-nova preset) primitives, styled to the Clay DESIGN.md visual language (warm-cream surface ladder, generous 24px radii, one brand accent — Journey AI orange `#E8642A`). All site copy and service definitions live in typed content files under `content/`. Pages are server-rendered (SSG) for SEO & performance; the contact form is a server action that emails Salomé via Resend. Deployed to Railway from a private GitHub repo `JourneyAI` (same name).
 
 **Tech Stack:**
 
-- Next.js 15 (App Router, RSC, SSG)
+- Next.js 16 (App Router, RSC, SSG)
 - TypeScript (strict)
 - Tailwind CSS v4 + `@theme` tokens
 - shadcn/ui (Button, Input, Textarea, Select, Card primitives)
@@ -371,7 +371,7 @@ Run:
 pnpm dlx shadcn@latest init
 ```
 
-Choose: style **New York**, base color **Neutral** (we'll override), CSS variables **Yes**.
+Use defaults (`-d --no-monorepo --force`) — shadcn v4 CLI picks the **base-nova** preset for Next.js, Neutral base color, CSS variables on.
 
 - [ ] **Step 2: Add primitives**
 
@@ -2440,7 +2440,7 @@ playerjourneyai.com — boutique CRM consultancy site for Salomé Gozalishvili.
 
 ## Stack
 
-- Next.js 15 (App Router)
+- Next.js 16 (App Router)
 - TypeScript, Tailwind v4, shadcn/ui
 - Clay design system (DESIGN.md)
 - Resend (transactional email)
