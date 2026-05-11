@@ -70,13 +70,16 @@ export function MobileNav({ items }: MobileNavProps) {
         aria-hidden={!open}
         inert={!open ? true : undefined}
       >
-        {/* Backdrop — click to close. */}
-        <button
-          type="button"
-          tabIndex={-1}
+        {/* Backdrop — click anywhere outside the panel closes the drawer.
+            Implemented as a presentational `<div>` (not a focusable
+            `<button>`) so it stays out of the tab order without needing
+            `aria-hidden` on a focusable element — the close button inside
+            the panel is the canonical "close" affordance for assistive
+            tech. */}
+        <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="absolute inset-0 h-full w-full cursor-default bg-foreground/40 backdrop-blur-sm"
+          className="absolute inset-0 h-full w-full bg-foreground/40 backdrop-blur-sm"
         />
 
         {/* Panel. Slides in from the right; full-height. */}

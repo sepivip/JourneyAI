@@ -24,13 +24,22 @@ type BuildMetadataInput = {
  * returned a bare string, the template would wrap our already-branded
  * title and produce `About — Journey AI — Journey AI`.
  *
- * `path` is joined to `site.url` via `new URL(path, base)` so the result
- * is correct regardless of whether `path` is `/about` or `about` (and so
- * leading double-slashes don't silently change the host).
+ * `path` MUST be a site-relative path starting with a single `/`
+ * (`/about`, `/services/braze`, `/`). The helper asserts that and joins
+ * it onto `site.url` with `new URL()` so trailing-slash and segment
+ * encoding are handled consistently. Protocol-relative inputs (`//host`)
+ * and absolute URLs (`https://...`) are rejected up front because
+ * `new URL("//host", base)` would silently switch hosts.
  *
  * Source of truth for domain, URL, and brand name is `content/site.ts`.
  */
 export function buildMetadata({ title, description, path, ogImage }: BuildMetadataInput): Metadata {
+  if (!path.startsWith("/") || path.startsWith("//")) {
+    throw new Error(
+      `buildMetadata: \`path\` must be a site-relative path with a single leading \`/\` (got: ${JSON.stringify(path)})`,
+    );
+  }
+
   const base = new URL(site.url);
   const url = new URL(path, base).toString();
   const fullTitle = path === "/" ? title : `${title} — ${site.name}`;
