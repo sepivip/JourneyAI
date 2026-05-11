@@ -23,8 +23,18 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 ## Run tests
 
 End-to-end tests run via Playwright across five device projects
-(iPhone 13 / iPad gen 7 / Desktop 1280 / Desktop 1920 / iPhone WebKit).
+(iPhone 13 (Chromium) / iPad gen 7 (Chromium) / Desktop 1280 / Desktop 1920 / iPhone WebKit).
 The dev server is started automatically by `playwright.config.ts`.
+
+**First-time setup** — Playwright doesn't auto-install browsers via pnpm,
+so a fresh checkout needs:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium webkit
+```
+
+After that, run the tests:
 
 ```bash
 pnpm test:e2e                  # full matrix — slow on Windows

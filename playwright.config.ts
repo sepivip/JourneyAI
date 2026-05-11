@@ -51,9 +51,21 @@ export default defineConfig({
           PLAYWRIGHT_TEST: "1",
         },
       },
+  // Engine assignment is deliberate. `iPhone 13` and `iPad (gen 7)` device
+  // descriptors default to WebKit via their `defaultBrowserType`, so we
+  // explicitly force Chromium on `mobile-iphone` and `tablet-ipad` (their
+  // viewport/user-agent/touch settings are still the iOS device shape —
+  // we just run them under the Chromium engine). `mobile-safari` is the
+  // canonical iPhone+WebKit run.
   projects: [
-    { name: "mobile-iphone", use: { ...devices["iPhone 13"] } },
-    { name: "tablet-ipad", use: { ...devices["iPad (gen 7)"] } },
+    {
+      name: "mobile-iphone",
+      use: { ...devices["iPhone 13"], browserName: "chromium" },
+    },
+    {
+      name: "tablet-ipad",
+      use: { ...devices["iPad (gen 7)"], browserName: "chromium" },
+    },
     {
       name: "desktop-1280",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
