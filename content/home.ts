@@ -12,7 +12,7 @@ export const home = {
       "Most companies have CRM. Very few have lifecycle strategy. There is a difference — and it shows in your retention numbers.",
     supporting:
       "I am Salomé Gozalishvili. A CRM and lifecycle specialist with deep experience across gaming, fintech, and consumer apps. I have built reactivation systems affecting millions of users, designed lifecycle architectures for some of the world's most-played games, and helped companies turn Braze from a campaign tool into a measurable growth engine. Journey AI is the consultancy I built to bring that expertise directly to your team.",
-    cta: { label: "Get in touch →", href: "/contact" },
+    button: { label: "Get in touch →", href: "/contact" },
   },
   whatIDo: {
     heading: "Lifecycle strategy. Braze execution. Measurable retention.",
@@ -58,6 +58,6 @@ export const home = {
   footerCta: {
     heading: "Ready to talk?",
     body: "Book a free 30-minute scoping call. No pitch. Just a conversation about where your lifecycle is and what it could be.",
-    cta: { label: "Get in touch →", href: "/contact" },
+    button: { label: "Get in touch →", href: "/contact" },
   },
 } as const;
