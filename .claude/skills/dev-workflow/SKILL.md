@@ -53,18 +53,27 @@ This is the project-scoped copy of the skill. Two deviations from the upstream s
 | Add blocker relation              | `mcp__claude_ai_Linear__save_issue` with `blocks` / `blockedBy`          |
 | Comment                           | `mcp__claude_ai_Linear__save_comment`                                    |
 
-**2. State pipeline is 6-step, not 2-step.** The Batcave team has a richer workflow than the upstream skill assumes. Apply these transitions at the matching step in the lifecycle:
+**2. State pipeline — 4-state default path, `Rework` only on exception.** The Batcave team has 7 workflow states; JourneyAI uses 5 of them and only 4 on the happy path. The default path is `In Progress` → `In Review` → `Merging` → `Done` (4 states). `Rework` is a fifth state used **only** when Copilot or the user requests blocking changes after `In Review`. `Human Review` and `Todo` are skipped entirely. (User preference: parking a Copilot-clean ticket at Human Review just to wait for "merge" is two interrupts for one decision.)
 
-| Lifecycle step                      | Set Linear state to                                     | Trigger                                                          |
-| ----------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- |
-| Step 1 — pick task                  | `In Progress` (`26847ba1-cb6b-4927-a984-849c8d68fa0e`)  | Task is picked up from Backlog                                   |
-| Step 8 — PR opened                  | `In Review` (`02974b38-0a8a-43de-97a1-4ce7cf4dcded`)    | `gh pr create` succeeds                                          |
-| Step 9 — Copilot clean              | `Human Review` (`2d70873d-8995-41cf-abdf-6637836e7ca9`) | All correctness/contract comments cleared; user sign-off pending |
-| Step 9c — reviewer requests changes | `Rework` (`8c051101-3922-41ad-999b-43a34585904e`)       | Net-new findings from user or Copilot after Human Review         |
-| Step 10 — PR approved, merging      | `Merging` (`48a48b66-7df5-42db-9f3e-004bfbab4d20`)      | `gh pr merge --squash` started                                   |
-| Step 10 — merge complete            | `Done` (`cf5da06e-ee51-4b60-96c0-4b1bba7d316a`)         | Branch deleted, worktree cleaned up                              |
+| Lifecycle step                      | Set Linear state to                                    | Trigger                                                     |
+| ----------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
+| Step 1 — pick task                  | `In Progress` (`26847ba1-cb6b-4927-a984-849c8d68fa0e`) | Task is picked up from Backlog                              |
+| Step 8 — PR opened                  | `In Review` (`02974b38-0a8a-43de-97a1-4ce7cf4dcded`)   | `gh pr create` succeeds                                     |
+| Step 9c — reviewer requests changes | `Rework` (`8c051101-3922-41ad-999b-43a34585904e`)      | Net-new findings from Copilot or user that block merge      |
+| Step 10 — PR approved, merging      | `Merging` (`48a48b66-7df5-42db-9f3e-004bfbab4d20`)     | User said "merge" AND Copilot's most recent review is clean |
+| Step 10 — merge complete            | `Done` (`cf5da06e-ee51-4b60-96c0-4b1bba7d316a`)        | Branch deleted, worktree cleaned up                         |
 
-The UUIDs above match what's in `.env` (`STATE_*`) — prefer the UUID over the name when calling `save_issue` so renames don't break the workflow.
+**"Copilot clean" is defined by Copilot's own most recent review** — not by me marking threads resolved as false positives. After every batch (fix OR resolve-as-false-positive), re-request Copilot review and wait. Only stop when Copilot's latest review has zero blocking comments on the current commit. If Copilot re-raises the same finding twice that I judged false-positive, escalate to the user — don't silently stop iterating.
+
+Re-request command (substitute the actual PR number for `PR_NUMBER`, e.g. `gh pr view --json number --jq .number` when inside a feature worktree):
+
+```bash
+PR_NUMBER=$(gh pr view --json number --jq .number)
+gh api "repos/$GITHUB_REPO/pulls/$PR_NUMBER/requested_reviewers" \
+  -X POST -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
+```
+
+The UUIDs above match what's in `.env.workflow` (`STATE_*`) — prefer the UUID over the name when calling `save_issue` so renames don't break the workflow. The unused states (`Todo`, `Human Review`) are still in `.env.workflow` for completeness but are not part of the default flow.
 
 **3. Phase ↔ ticket mapping for this project:**
 
@@ -117,10 +126,10 @@ Read the ticket description AND any comments on it (often where reviewers / prio
 
 ```bash
 cd "$PROJECT_DIR" && git fetch origin
-git worktree add "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XX" \
-  -b "feature/${LINEAR_TEAM_PREFIX}-XX" origin/main
-cd "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XX"
-cp "$PROJECT_DIR/.env" .env  # or symlink — gitignored, must exist in worktree
+git worktree add "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XXX" \
+  -b "feature/${LINEAR_TEAM_PREFIX}-XXX-short-slug" origin/main
+cd "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XXX"
+cp "$PROJECT_DIR/.env.workflow" .env.workflow  # JourneyAI uses .env.workflow, not .env
 ```
 
 Work inside the worktree. Never touch `$PROJECT_DIR` directly for feature work.
@@ -220,7 +229,7 @@ PR readiness gate — all of these must be true before pushing:
 - [ ] No local TODOs/FIXMEs/blockers undisclosed
 
 ```bash
-git push -u origin "feature/${LINEAR_TEAM_PREFIX}-XX"
+git push -u origin "feature/${LINEAR_TEAM_PREFIX}-XXX-short-slug"
 
 gh pr create --title "feat: short description (TASK-ID)" --body "$(cat <<'EOF'
 ## Summary
@@ -382,7 +391,7 @@ If any condition isn't met, do NOT merge. Wait. The cost of waiting is small; th
 gh pr merge PR_NUMBER --squash --delete-branch
 
 cd "$PROJECT_DIR"
-git worktree remove "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XX"
+git worktree remove "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XXX"
 git fetch --prune
 
 # Close Linear task
