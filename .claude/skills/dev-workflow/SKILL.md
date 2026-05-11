@@ -53,7 +53,7 @@ This is the project-scoped copy of the skill. Two deviations from the upstream s
 | Add blocker relation              | `mcp__claude_ai_Linear__save_issue` with `blocks` / `blockedBy`          |
 | Comment                           | `mcp__claude_ai_Linear__save_comment`                                    |
 
-**2. State pipeline — 4 states, not 6.** The Batcave team has 7 workflow states; for JourneyAI we use only these four. **Human Review is skipped by default** — Copilot-clean PRs go straight from `In Review` → user-approves → `Merging` → `Done`. (User preference: parking a Copilot-clean ticket at Human Review just to wait for "merge" is two interrupts for one decision.)
+**2. State pipeline — 5 states, not 7.** The Batcave team has 7 workflow states; for JourneyAI we use only these five (`In Progress`, `In Review`, `Rework`, `Merging`, `Done`). **`Human Review` and `Todo` are skipped by default** — Copilot-clean PRs go straight from `In Review` → user-approves → `Merging` → `Done`. (User preference: parking a Copilot-clean ticket at Human Review just to wait for "merge" is two interrupts for one decision.)
 
 | Lifecycle step                      | Set Linear state to                                    | Trigger                                                     |
 | ----------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
@@ -229,7 +229,7 @@ PR readiness gate — all of these must be true before pushing:
 - [ ] No local TODOs/FIXMEs/blockers undisclosed
 
 ```bash
-git push -u origin "feature/${LINEAR_TEAM_PREFIX}-XX"
+git push -u origin "feature/${LINEAR_TEAM_PREFIX}-XXX-short-slug"
 
 gh pr create --title "feat: short description (TASK-ID)" --body "$(cat <<'EOF'
 ## Summary
@@ -391,7 +391,7 @@ If any condition isn't met, do NOT merge. Wait. The cost of waiting is small; th
 gh pr merge PR_NUMBER --squash --delete-branch
 
 cd "$PROJECT_DIR"
-git worktree remove "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XX"
+git worktree remove "${PROJECT_DIR}-worktrees/${LINEAR_TEAM_PREFIX}-XXX"
 git fetch --prune
 
 # Close Linear task

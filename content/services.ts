@@ -33,7 +33,12 @@ export type Service = {
   cardSummary: string;
   /** "Best for:" line on overview cards */
   bestFor: string;
-  /** CTA button label on the detail page, including the trailing "→" arrow — matches brand.md convention */
+  /**
+   * CTA button label on the detail page. Includes the trailing "→" arrow.
+   * Convention: every CTA label in `content/` ships the arrow in the string
+   * (see `home.ts`, `about.ts`, `who-i-work-with.ts`) so it's content-controlled,
+   * not Button-component-controlled.
+   */
   ctaText: string;
   problem: {
     headline: string;
