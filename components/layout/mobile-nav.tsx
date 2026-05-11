@@ -84,34 +84,53 @@ export function MobileNav({ items }: MobileNavProps) {
     }
   }, [open]);
 
-  // Focus trap: keep Tab / Shift+Tab cycling inside the panel while open.
-  const onPanelKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Tab") return;
-    const panel = panelRef.current;
-    if (!panel) return;
+  // Focus trap on Tab / Shift+Tab. Listened at the document level (not on
+  // the panel) while open so we also catch the case where focus has
+  // somehow ended up outside the panel — e.g., before the rAF focus
+  // transfer lands, or if a browser extension/page script moved focus.
+  // Without document-level handling, an active element outside the panel
+  // would let Tab escape into the underlying page despite `aria-modal`.
+  useEffect(() => {
+    if (!open) return;
 
-    const focusable = panel.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    if (focusable.length === 0) return;
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
 
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    // The querySelectorAll result is non-empty (length > 0 checked above)
-    // but TS narrows individual indices to `T | undefined`, so guard.
-    if (!first || !last) return;
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusable.length === 0) return;
 
-    const active = document.activeElement as HTMLElement | null;
-    if (event.shiftKey) {
-      if (active === first || !panel.contains(active)) {
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      // `querySelectorAll` guarantees `length > 0` here, but TS narrows
+      // individual indices to `T | undefined`, so guard.
+      if (!first || !last) return;
+
+      const active = document.activeElement as HTMLElement | null;
+      const activeInsidePanel = !!active && panel.contains(active);
+
+      if (!activeInsidePanel) {
+        // Focus drifted outside the panel — yank it back in.
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+
+      if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
       }
-    } else if (active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
+    };
+
+    document.addEventListener("keydown", onTab);
+    return () => document.removeEventListener("keydown", onTab);
+  }, [open]);
 
   return (
     <div className="md:hidden">
@@ -122,7 +141,7 @@ export function MobileNav({ items }: MobileNavProps) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label="Open menu"
-        className="inline-flex size-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <Menu aria-hidden="true" className="size-6" />
       </button>
@@ -149,7 +168,7 @@ export function MobileNav({ items }: MobileNavProps) {
         <div
           aria-hidden="true"
           onClick={close}
-          className="absolute inset-0 h-full w-full bg-foreground/40 backdrop-blur-sm"
+          className="bg-foreground/40 absolute inset-0 h-full w-full backdrop-blur-sm"
         />
 
         {/* Panel. Slides in from the right; full-height. */}
@@ -159,9 +178,8 @@ export function MobileNav({ items }: MobileNavProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
-          onKeyDown={onPanelKeyDown}
           className={cn(
-            "absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-background shadow-xl transition-transform",
+            "bg-background absolute top-0 right-0 flex h-full w-full max-w-sm flex-col shadow-xl transition-transform",
             open ? "translate-x-0" : "translate-x-full",
           )}
         >
@@ -171,7 +189,7 @@ export function MobileNav({ items }: MobileNavProps) {
               type="button"
               onClick={close}
               aria-label="Close menu"
-              className="inline-flex size-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <X aria-hidden="true" className="size-6" />
             </button>
@@ -183,7 +201,7 @@ export function MobileNav({ items }: MobileNavProps) {
                 key={item.href}
                 href={item.href}
                 onClick={close}
-                className="flex min-h-[44px] items-center rounded-md px-2 py-3 text-lg font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="text-foreground hover:text-primary focus-visible:ring-ring focus-visible:ring-offset-background flex min-h-[44px] items-center rounded-md px-2 py-3 text-lg font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 {item.label}
               </Link>

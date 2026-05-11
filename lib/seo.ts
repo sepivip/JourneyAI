@@ -57,9 +57,13 @@ export function buildMetadata({ title, description, path, ogImage }: BuildMetada
   // Resolve `ogImage` to an absolute URL so OG/Twitter consumers always
   // see a fully-qualified URL regardless of whether the caller passed
   // an absolute (`https://…`) or site-relative (`/og.png`) value.
-  // `new URL` rejects garbage with a thrown error, which is the right
-  // failure mode here (an OG image typo should not silently break SEO).
-  const ogImageAbsolute = ogImage ? new URL(ogImage, base).toString() : undefined;
+  // Treat empty / whitespace-only as "not provided" — `new URL("", base)`
+  // resolves to `base` and would silently emit the site root as the OG
+  // image, which is worse than emitting no image at all. `new URL` still
+  // rejects garbage with a thrown error, which is the right failure mode
+  // for real typos (an OG image bug should not silently break SEO).
+  const ogImageTrimmed = ogImage?.trim();
+  const ogImageAbsolute = ogImageTrimmed ? new URL(ogImageTrimmed, base).toString() : undefined;
 
   return {
     title: { absolute: fullTitle },
