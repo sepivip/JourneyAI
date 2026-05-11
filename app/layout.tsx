@@ -56,7 +56,11 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="flex-1">
+        {/* `tabIndex={-1}` makes `<main>` programmatically focusable so
+            the skip link actually transfers keyboard focus to the main
+            content (anchor-only would scroll without moving focus). The
+            negative tabindex keeps it out of the normal tab order. */}
+        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
         <SiteFooter />

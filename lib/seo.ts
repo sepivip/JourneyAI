@@ -34,9 +34,15 @@ type BuildMetadataInput = {
  * Source of truth for domain, URL, and brand name is `content/site.ts`.
  */
 export function buildMetadata({ title, description, path, ogImage }: BuildMetadataInput): Metadata {
-  if (!path.startsWith("/") || path.startsWith("//")) {
+  // Reject anything that isn't a clean site-relative pathname:
+  // - must start with exactly one `/` (rules out absolute URLs and `//host` swaps)
+  // - must not carry a query (`?`) or fragment (`#`); both would land in
+  //   `alternates.canonical` and `openGraph.url` and yield broken/duplicate
+  //   canonical URLs. The helper composes a canonical, so query/hash are
+  //   the page's concern, not metadata's.
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("?") || path.includes("#")) {
     throw new Error(
-      `buildMetadata: \`path\` must be a site-relative path with a single leading \`/\` (got: ${JSON.stringify(path)})`,
+      `buildMetadata: \`path\` must be a site-relative pathname with a single leading \`/\` and no query or fragment (got: ${JSON.stringify(path)})`,
     );
   }
 
