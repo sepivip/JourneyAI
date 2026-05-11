@@ -8,7 +8,11 @@ type BuildMetadataInput = {
   description: string;
   /** Site-relative path, e.g. `/about`. Use `/` for the home page. */
   path: string;
-  /** Optional OpenGraph image URL. Resolved against `site.url` when provided. */
+  /**
+   * Optional OpenGraph image URL. Resolved against `site.url` so callers
+   * can pass either an absolute URL (`https://cdn…/og.png`) or a
+   * site-relative path (`/og/about.png`). The result is always absolute.
+   */
   ogImage?: string;
 };
 
@@ -50,6 +54,13 @@ export function buildMetadata({ title, description, path, ogImage }: BuildMetada
   const url = new URL(path, base).toString();
   const fullTitle = path === "/" ? title : `${title} — ${site.name}`;
 
+  // Resolve `ogImage` to an absolute URL so OG/Twitter consumers always
+  // see a fully-qualified URL regardless of whether the caller passed
+  // an absolute (`https://…`) or site-relative (`/og.png`) value.
+  // `new URL` rejects garbage with a thrown error, which is the right
+  // failure mode here (an OG image typo should not silently break SEO).
+  const ogImageAbsolute = ogImage ? new URL(ogImage, base).toString() : undefined;
+
   return {
     title: { absolute: fullTitle },
     description,
@@ -62,13 +73,13 @@ export function buildMetadata({ title, description, path, ogImage }: BuildMetada
       siteName: site.name,
       type: "website",
       locale: "en_GB",
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      images: ogImageAbsolute ? [{ url: ogImageAbsolute }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: ogImage ? [ogImage] : undefined,
+      images: ogImageAbsolute ? [ogImageAbsolute] : undefined,
     },
   };
 }
