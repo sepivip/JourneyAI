@@ -17,19 +17,28 @@ type BuildMetadataInput = {
  *
  * Title rule: the home page (`path === "/"`) uses `title` verbatim — the
  * brand name belongs in the title prop in that case. Every other path is
- * composed as `${title} — ${site.name}` so it matches the `%s — Journey AI`
- * template the root layout sets as a fallback.
+ * composed as `${title} — ${site.name}`.
+ *
+ * The composed title is returned as `{ absolute }` so Next.js's metadata
+ * merging does NOT re-apply the root `%s — Journey AI` template. If we
+ * returned a bare string, the template would wrap our already-branded
+ * title and produce `About — Journey AI — Journey AI`.
+ *
+ * `path` is joined to `site.url` via `new URL(path, base)` so the result
+ * is correct regardless of whether `path` is `/about` or `about` (and so
+ * leading double-slashes don't silently change the host).
  *
  * Source of truth for domain, URL, and brand name is `content/site.ts`.
  */
 export function buildMetadata({ title, description, path, ogImage }: BuildMetadataInput): Metadata {
-  const url = `${site.url}${path}`;
+  const base = new URL(site.url);
+  const url = new URL(path, base).toString();
   const fullTitle = path === "/" ? title : `${title} — ${site.name}`;
 
   return {
-    title: fullTitle,
+    title: { absolute: fullTitle },
     description,
-    metadataBase: new URL(site.url),
+    metadataBase: base,
     alternates: { canonical: url },
     openGraph: {
       title: fullTitle,

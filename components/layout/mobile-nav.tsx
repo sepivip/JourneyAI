@@ -58,13 +58,17 @@ export function MobileNav({ items }: MobileNavProps) {
       </button>
 
       {/* Backdrop + drawer. Rendered unconditionally so the transition has
-          something to animate against; visibility is driven by `open`. */}
+          something to animate against; visibility is driven by `open`.
+          `inert` (when closed) removes the subtree from the tab order and
+          accessibility tree — `pointer-events-none` + `opacity-0` alone
+          do NOT prevent keyboard focus from entering hidden children. */}
       <div
         className={cn(
           "fixed inset-0 z-50 transition-opacity",
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         aria-hidden={!open}
+        inert={!open ? true : undefined}
       >
         {/* Backdrop — click to close. */}
         <button
