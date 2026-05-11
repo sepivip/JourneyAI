@@ -13,7 +13,14 @@ import { defineConfig, devices } from "@playwright/test";
  * The page-by-page suites land alongside their respective pages
  * (Phases 3-8). Today only `/` exists, so the responsive + a11y
  * specs run against the placeholder only.
+ *
+ * Targeting a remote URL: set `PLAYWRIGHT_BASE_URL` to that URL.
+ * When set, we skip the local `webServer` block entirely and run tests
+ * directly against the given base URL (e.g. a Railway preview).
  */
+const remoteBaseUrl = process.env.PLAYWRIGHT_BASE_URL;
+const baseURL = remoteBaseUrl ?? "http://localhost:3000";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -21,20 +28,25 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [["html", { open: "never" }], ["list"]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: {
-    command: "pnpm build && pnpm start -p 3000",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    env: {
-      // Surfaced to server actions (e.g. enquiry email) so they no-op under tests.
-      PLAYWRIGHT_TEST: "1",
-    },
-  },
+  // Spawn a local Next.js server only when running against localhost.
+  // `next start` defaults to port 3000, so we don't pass an explicit port
+  // (pnpm wouldn't forward `-p` to the underlying script without `--`).
+  webServer: remoteBaseUrl
+    ? undefined
+    : {
+        command: "pnpm build && pnpm start",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+        env: {
+          // Surfaced to server actions (e.g. enquiry email) so they no-op under tests.
+          PLAYWRIGHT_TEST: "1",
+        },
+      },
   projects: [
     { name: "mobile-iphone", use: { ...devices["iPhone 13"] } },
     { name: "tablet-ipad", use: { ...devices["iPad (gen 7)"] } },

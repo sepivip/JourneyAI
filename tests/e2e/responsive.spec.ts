@@ -39,8 +39,23 @@ for (const page of PAGES) {
         testInfo.skip(true, "home placeholder has inline body link — real UI arrives in Phase 3+");
         return;
       }
+      // The 44x44 rule targets *primary interactive UI* — form controls,
+      // buttons, and structural-navigation anchors (header/footer/nav). It
+      // is NOT intended for inline body-text links (privacy, terms,
+      // citations in paragraphs), which are naturally line-height tall.
+      // Selector therefore intentionally excludes generic `a` elements
+      // outside structural containers.
       const small = await p.evaluate(() => {
-        const selectors = "a, button, input, select, textarea, [role='button']";
+        const selectors = [
+          "button",
+          "input",
+          "select",
+          "textarea",
+          "[role='button']",
+          "header a[href]",
+          "footer a[href]",
+          "nav a[href]",
+        ].join(", ");
         return Array.from(document.querySelectorAll(selectors))
           .filter((el) => {
             const rect = el.getBoundingClientRect();
