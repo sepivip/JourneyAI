@@ -33,7 +33,17 @@ import { emailLike, type EnquiryInput } from "@/lib/schemas/enquiry";
  * action wraps the call in a try/catch and surfaces a generic message.
  */
 export async function sendEnquiry(input: EnquiryInput) {
-  if (process.env.PLAYWRIGHT_TEST === "1") {
+  // Two no-op conditions:
+  //   1. `PLAYWRIGHT_TEST=1` — injected by `playwright.config.ts`'s
+  //      `webServer.env` when the suite spawns its own local server.
+  //      Local-only and covers the default Playwright run.
+  //   2. `DISABLE_EMAIL_SEND=1` — explicit kill switch for environments
+  //      where #1 doesn't apply, e.g. running the e2e suite against a
+  //      remote `PLAYWRIGHT_BASE_URL` (Railway preview, staging). The
+  //      preview can set `DISABLE_EMAIL_SEND=1` in its Railway service
+  //      vars so a test run can't trigger real sends even if the
+  //      preview has a live `RESEND_API_KEY`.
+  if (process.env.PLAYWRIGHT_TEST === "1" || process.env.DISABLE_EMAIL_SEND === "1") {
     console.log("[test] enquiry skipped:", input.company);
     return;
   }

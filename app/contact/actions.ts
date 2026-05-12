@@ -32,18 +32,23 @@ export async function submitEnquiry(
   formData: FormData,
 ): Promise<EnquiryActionResult> {
   const raw = Object.fromEntries(formData);
+
+  // Honeypot check FIRST, before Zod validation. A bot that fills the
+  // hidden `website` field AND botches the required fields would
+  // otherwise get field-level validation errors back — telling the bot
+  // exactly which fields are required and which one is the trap. We
+  // want every honeypot-tripped submission to look identical to a
+  // human's successful one regardless of the rest of the payload.
+  // Trim before truthy check so a password-manager autofill quirk on a
+  // legitimate visit doesn't silently drop a real enquiry.
+  const honeypotRaw = raw.website;
+  if (typeof honeypotRaw === "string" && honeypotRaw.trim().length > 0) {
+    return { status: "ok" };
+  }
+
   const parsed = enquirySchema.safeParse(raw);
   if (!parsed.success) {
     return { status: "error", fieldErrors: parsed.error.flatten().fieldErrors };
-  }
-  // Honeypot — bots fill `website`, humans don't see it. Trim before the
-  // truthy check: a password manager / browser autofill quirk could
-  // splash whitespace into the hidden input on a legitimate visit and
-  // we don't want to silently drop a real enquiry.
-  // Return `ok` (not `error`) so the bot sees the same confirmation a
-  // human would and doesn't probe further.
-  if (parsed.data.website && parsed.data.website.trim().length > 0) {
-    return { status: "ok" };
   }
   try {
     await sendEnquiry(parsed.data);
