@@ -53,20 +53,32 @@ export function Hero({
     >
       {bgVideo ? (
         <>
+          {/*
+           * `motion-reduce:hidden` removes the video element from layout
+           * entirely under `prefers-reduced-motion: reduce`. Without this,
+           * reduced-motion users saw the paused first frame of the
+           * gaming-world video plus the dark scrim, which read as a broken
+           * load state. Hiding the video falls back to the dark
+           * `bg-background` Hero surface — visually identical to the
+           * pre-video design. PingPongVideo's runtime reduced-motion
+           * handling stays in place for the (rare) case where a user
+           * toggles the preference mid-session.
+           */}
           <PingPongVideo
             src={bgVideo.src}
             poster={bgVideo.poster}
-            className="absolute inset-0 -z-20 h-full w-full object-cover"
+            className="motion-reduce:hidden absolute inset-0 -z-20 h-full w-full object-cover"
           />
           {/*
            * Dark scrim ensures display copy stays legible regardless of
            * which video frame is on screen. `bg-black/60` reads ~5.5:1
            * between white text and the underlying frame on average; tune
-           * if a specific frame is too bright.
+           * if a specific frame is too bright. Hidden alongside the video
+           * under reduced-motion so the dark Hero surface shows cleanly.
            */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-black/60"
+            className="motion-reduce:hidden absolute inset-0 -z-10 bg-black/60"
           />
         </>
       ) : null}
