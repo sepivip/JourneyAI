@@ -12,9 +12,8 @@ import { test, expect } from "@playwright/test";
  * `heroCta: true` opts the route into the "first CTA visible above the
  * fold on mobile" assertion. Set it on pages whose hero is anchored by
  * a primary `/contact` action (Home). Set `heroCta: false` on content
- * pages that don't have a hero-level CTA — Who I Work With qualifies
- * leads with copy first and lands its `/contact` link in the bottom
- * FooterCTA by design.
+ * pages whose hero qualifies leads with copy first and lands its
+ * `/contact` link in the bottom FooterCTA by design (About, WIWW).
  *
  * The flag is required on every entry. Omitting it is a type error
  * (the assertion below pins each route to the `Route` shape) so the
@@ -24,6 +23,7 @@ import { test, expect } from "@playwright/test";
 type Route = { path: string; name: string; heroCta: boolean };
 const PAGES = [
   { path: "/", name: "home", heroCta: true },
+  { path: "/about", name: "about", heroCta: false },
   { path: "/who-i-work-with", name: "who-i-work-with", heroCta: false },
 ] as const satisfies readonly Route[];
 
@@ -73,11 +73,18 @@ for (const route of PAGES) {
 
     test("touch targets >= 44x44", async ({ page }) => {
       // The 44x44 rule targets *primary interactive UI* — form controls,
-      // buttons, and structural-navigation anchors (header/footer/nav). It
-      // is NOT intended for inline body-text links (privacy, terms,
-      // citations in paragraphs), which are naturally line-height tall.
-      // Selector therefore intentionally excludes generic `a` elements
-      // outside structural containers.
+      // buttons, and structural-navigation anchors (header/footer/nav),
+      // plus primary CTA links rendered as styled `<a>`s in main content
+      // (Hero, FooterCTA, About-page CTA — all use `buttonVariants` and
+      // claim 44x44 compliance via their `min-h-11` augmentation). The
+      // CTA-link match is anchored on the `group/button` class that
+      // `buttonVariants` always emits at the start of its class string —
+      // a stable selector that doesn't depend on size variant or order.
+      //
+      // The rule is NOT intended for inline body-text links (privacy,
+      // terms, citations in paragraphs), which are naturally line-height
+      // tall. Selector therefore intentionally excludes generic `a`
+      // elements outside structural containers.
       const small = await page.evaluate(() => {
         const selectors = [
           "button",
@@ -88,6 +95,7 @@ for (const route of PAGES) {
           "header a[href]",
           "footer a[href]",
           "nav a[href]",
+          "a[class*='group/button']",
         ].join(", ");
         // Prefer the standard `Element.checkVisibility()` DOM API where
         // available (Chrome 105+, Safari 17.4+, Firefox 116+). It handles
