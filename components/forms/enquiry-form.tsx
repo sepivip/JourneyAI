@@ -370,7 +370,20 @@ function Field({
     <div>
       <Label htmlFor={id} className="text-foreground text-base font-medium">
         {label}
-        {required ? <span className="text-muted-foreground ml-1">*</span> : null}
+        {required ? (
+          <>
+            {/* `*` is decorative — `aria-hidden` so screen readers don't
+                announce "asterisk" inside the label. The sr-only
+                "(required)" cue communicates the same thing
+                semantically. The input itself carries `required` +
+                `aria-required` so AT will also announce required state
+                from the control. */}
+            <span aria-hidden="true" className="text-muted-foreground ml-1">
+              *
+            </span>
+            <span className="sr-only"> (required)</span>
+          </>
+        ) : null}
       </Label>
       <div className="mt-2">{children}</div>
       {/*

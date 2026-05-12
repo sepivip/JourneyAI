@@ -76,28 +76,27 @@ export const enquirySchema = z.object({
   contact: contactSchema,
   challenge: requiredString(20, "Please tell me a little more", 4000),
   service: z.enum(serviceInterest),
-  // Optional fields: trim, accept empty string → undefined post-trim is
-  // fine, just allow empty as a valid value. Cap length so an attacker
-  // can't dump megabytes into the form.
+  // Optional fields. `string().max(...).optional()` already accepts
+  // `""` (zero-length is within max=N) and `undefined`; the previous
+  // `.or(z.literal(""))` was redundant. We still trim so the email
+  // body doesn't carry stray surrounding whitespace.
   heardFrom: z
     .string()
     .transform((s) => s.trim())
     .pipe(z.string().max(255))
-    .optional()
-    .or(z.literal("")),
+    .optional(),
   notes: z
     .string()
     .transform((s) => s.trim())
     .pipe(z.string().max(4000))
-    .optional()
-    .or(z.literal("")),
+    .optional(),
   // Honeypot. Bots fill this field, humans don't see it. Parsing must
   // SUCCEED on any value (including non-empty) so the server action can
   // see the bot's input and silently drop it — rejecting at the schema
   // boundary would surface a generic "validation error" and tell bots
   // which field is the trap. The non-empty branch is checked at runtime
-  // in `submitEnquiry`.
-  website: z.string().max(255).optional().or(z.literal("")),
+  // in `submitEnquiry` (read directly off `FormData`, before parse).
+  website: z.string().max(255).optional(),
 });
 
 export type EnquiryInput = z.infer<typeof enquirySchema>;
