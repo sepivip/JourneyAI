@@ -54,31 +54,21 @@ export function Hero({
       {bgVideo ? (
         <>
           {/*
-           * `motion-reduce:hidden` removes the video element from layout
-           * entirely under `prefers-reduced-motion: reduce`. Without this,
-           * reduced-motion users saw the paused first frame of the
-           * gaming-world video plus the dark scrim, which read as a broken
-           * load state. Hiding the video falls back to the dark
-           * `bg-background` Hero surface — visually identical to the
-           * pre-video design. PingPongVideo's runtime reduced-motion
-           * handling stays in place for the (rare) case where a user
-           * toggles the preference mid-session.
+           * The hero video plays for ALL visitors — including those with
+           * `prefers-reduced-motion: reduce` — by deliberate product
+           * decision. The motion is a slow, non-vestibular pan across a
+           * fantasy landscape, not a flashing or rapid-camera effect, so
+           * the WCAG 2.3.3 risk is small.
            */}
           <PingPongVideo
             src={bgVideo.src}
             poster={bgVideo.poster}
-            className="motion-reduce:hidden absolute inset-0 -z-20 h-full w-full object-cover"
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
           />
-          {/*
-           * Dark scrim ensures display copy stays legible regardless of
-           * which video frame is on screen. `bg-black/60` reads ~5.5:1
-           * between white text and the underlying frame on average; tune
-           * if a specific frame is too bright. Hidden alongside the video
-           * under reduced-motion so the dark Hero surface shows cleanly.
-           */}
+          {/* Dark scrim — keeps display copy legible over any frame. */}
           <div
             aria-hidden="true"
-            className="motion-reduce:hidden absolute inset-0 -z-10 bg-black/60"
+            className="absolute inset-0 -z-10 bg-black/60"
           />
         </>
       ) : null}

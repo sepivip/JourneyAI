@@ -17,29 +17,20 @@ import { cn } from "@/lib/utils";
  *
  * Implementation:
  *   - Forward phase: native `<video>` playback, started from the effect
- *     (NOT via the `autoplay` attribute — see "reduced motion from
- *     first paint" below).
+ *     via `video.play()` (NOT the `autoplay` attribute — keeps timing
+ *     deterministic and avoids a race with the rAF reverse loop).
  *   - On `ended`: pause native playback and start a `requestAnimationFrame`
  *     loop that decrements `currentTime` by the frame's delta each tick.
  *   - When `currentTime <= 0`: stop the rAF loop and call `play()` to
  *     start the next forward phase.
  *
- * Accessibility:
+ * Accessibility note:
  *   - `aria-hidden` — the video carries no semantic content.
- *   - `prefers-reduced-motion: reduce` → pause on the first frame and
- *     skip the rAF loop. **Reduced motion from first paint**: the
- *     `<video>` element omits the `autoplay` attribute, so the browser
- *     won't start motion before React's effect runs. The effect then
- *     decides whether to call `play()`. This avoids the race where a
- *     reduced-motion user sees a flash of motion before useEffect
- *     pauses the video.
- *   - The reduced-motion query is observed live: enabling reduced motion
- *     mid-session cancels any in-flight rAF, pauses, and resets to the
- *     first frame. Disabling it mid-session re-starts forward playback.
- *   - `MediaQueryList.addEventListener('change', ...)` is the modern API
- *     but older Safari/iOS (<14) only ship the deprecated
- *     `addListener`/`removeListener`. We feature-detect and use whichever
- *     is available.
+ *   - `prefers-reduced-motion` is **not** honored (BAT-689 product
+ *     decision). The motion is a slow, non-vestibular pan, and the
+ *     brand-voltage intent is for every visitor to see it. If this is
+ *     ever reversed, the git history of this file holds the prior
+ *     reduced-motion handling (BAT-683 → BAT-685 → BAT-688 → BAT-689).
  *
  * Autoplay rules:
  *   - `muted` + `playsInline` + a programmatic `.play()` call from an
@@ -53,36 +44,14 @@ export type PingPongVideoProps = {
   className?: string;
 };
 
-type LegacyMediaQueryList = MediaQueryList & {
-  addListener?: (listener: (event: MediaQueryListEvent) => void) => void;
-  removeListener?: (listener: (event: MediaQueryListEvent) => void) => void;
-};
-
-function addMediaQueryListener(
-  mql: MediaQueryList,
-  listener: (event: MediaQueryListEvent) => void,
-): () => void {
-  if (typeof mql.addEventListener === "function") {
-    mql.addEventListener("change", listener);
-    return () => mql.removeEventListener("change", listener);
-  }
-  const legacy = mql as LegacyMediaQueryList;
-  legacy.addListener?.(listener);
-  return () => legacy.removeListener?.(listener);
-}
-
 export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const rafRef = useRef<number | null>(null);
   const lastTimestampRef = useRef<number | null>(null);
-  const reducedMotionRef = useRef<boolean>(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotionRef.current = reducedMotionQuery.matches;
 
     const stopReverseLoop = () => {
       if (rafRef.current !== null) {
@@ -93,16 +62,6 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
     };
 
     const reverseStep = (timestamp: number) => {
-      // Guard against reduced motion flipping mid-frame: an rAF callback
-      // can be in-flight when the media query changes. The change handler
-      // cancels `rafRef.current`, but if we've already started executing
-      // we'd otherwise re-schedule. Early-return here so the loop dies
-      // cleanly.
-      if (reducedMotionRef.current) {
-        rafRef.current = null;
-        lastTimestampRef.current = null;
-        return;
-      }
       if (lastTimestampRef.current === null) {
         lastTimestampRef.current = timestamp;
       }
@@ -122,35 +81,7 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
       rafRef.current = requestAnimationFrame(reverseStep);
     };
 
-    const startForward = () => {
-      if (reducedMotionRef.current) return;
-      void video.play().catch(() => {
-        /* Autoplay blocked — leave the still frame. */
-      });
-    };
-
-    const stopAndRewind = () => {
-      stopReverseLoop();
-      video.pause();
-      try {
-        video.currentTime = 0;
-      } catch {
-        // currentTime is unsettable in some odd states (detached, etc.) —
-        // safe to ignore; the poster / current frame stays on screen.
-      }
-    };
-
-    const handleReducedMotionChange = (event: MediaQueryListEvent) => {
-      reducedMotionRef.current = event.matches;
-      if (event.matches) {
-        stopAndRewind();
-      } else {
-        startForward();
-      }
-    };
-
     const handleEnded = () => {
-      if (reducedMotionRef.current) return;
       video.pause();
       // Nudge slightly before duration so the first reverse-frame is
       // already decoded; jumping from `duration` exactly sometimes seeks
@@ -165,19 +96,13 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
     };
 
     video.addEventListener("ended", handleEnded);
-    const removeMediaListener = addMediaQueryListener(
-      reducedMotionQuery,
-      handleReducedMotionChange,
-    );
-
-    // Kick off the initial forward phase (deferred to effect time so
-    // reduced-motion users never see motion).
-    startForward();
+    void video.play().catch(() => {
+      /* Autoplay blocked — leave the still frame. */
+    });
 
     return () => {
       stopReverseLoop();
       video.removeEventListener("ended", handleEnded);
-      removeMediaListener();
     };
   }, []);
 
@@ -190,25 +115,10 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
       muted
       playsInline
       /*
-       * `preload="auto"` — a *hint* to the browser to fetch the file
-       * aggressively (the spec leaves the actual policy to the UA; some
-       * browsers still throttle on slow connections / Data Saver). The
-       * reverse rAF phase seeks `currentTime` backward each frame, and
-       * the browser only renders frames that are already decoded — so
-       * we need the tail of the video buffered before reverse starts.
-       * With `preload="metadata"` (which we tried in BAT-683 to save
-       * bandwidth) the buffer stayed lean and reverse seeks landed on
-       * un-decoded territory — `currentTime` decremented but the
-       * visible frame froze mid-loop. `preload="auto"` makes the
-       * populated-buffer case dramatically more likely, even though it
-       * isn't a hard guarantee.
-       *
-       * Cost: reduced-motion users still trigger the auto preload and
-       * download the ~4 MB file even though they never see motion.
-       * Bandwidth optimisation belongs in a future PR (re-encode to a
-       * smaller file, or render the <video> element conditionally on
-       * `matchMedia('(prefers-reduced-motion: no-preference)').matches`
-       * — both have trade-offs the current code can't make at SSR time).
+       * `preload="auto"` — a hint for the browser to fetch aggressively
+       * so the reverse rAF phase has decoded frames to seek into. See
+       * BAT-685 for the regression that made `preload="metadata"`
+       * unviable.
        */
       preload="auto"
       className={cn("h-full w-full object-cover", className)}
