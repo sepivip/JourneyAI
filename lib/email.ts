@@ -43,8 +43,14 @@ export async function sendEnquiry(input: EnquiryInput) {
   //      preview can set `DISABLE_EMAIL_SEND=1` in its Railway service
   //      vars so a test run can't trigger real sends even if the
   //      preview has a live `RESEND_API_KEY`.
+  //
+  // Don't include any user-submitted data (company, name, contact,
+  // anything from `input`) in the no-op log — when the kill switch is
+  // running on a staging/preview environment it would leak real users'
+  // info to whatever ships server logs. The `[email] no-op` line is
+  // enough breadcrumb to know the path fired.
   if (process.env.PLAYWRIGHT_TEST === "1" || process.env.DISABLE_EMAIL_SEND === "1") {
-    console.log("[test] enquiry skipped:", input.company);
+    console.log("[email] no-op (test/disabled)");
     return;
   }
 

@@ -37,9 +37,12 @@ export default function ContactPage() {
       <section className="mx-auto max-w-3xl px-6 py-12">
         {/* The email is a long string for a `text-3xl` h2 on a 390px
             iPhone (26 chars × ~30px display font ≈ 360px), so we drop a
-            step on `< sm` and allow the address to break on `@` if a
-            very narrow viewport ever appears (e.g. 320px legacy). */}
-        <h2 className="font-display text-2xl font-semibold break-all sm:text-3xl sm:break-normal">
+            step on `< sm` and use `break-words` (`overflow-wrap:
+            break-word`) so the address breaks only if it cannot fit,
+            and the browser picks the best break point — typically at
+            `@` or `.` — instead of `break-all`'s "break at any
+            character" behaviour that would split "salome" mid-word. */}
+        <h2 className="font-display text-2xl font-semibold break-words sm:text-3xl sm:break-normal">
           <a href={`mailto:${site.email}`} className="hover:text-primary">
             {site.email}
           </a>
