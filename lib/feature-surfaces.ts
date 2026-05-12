@@ -22,8 +22,9 @@ export type FeatureSurfaceIndex = 0 | 1 | 2 | 3 | 4 | 5;
 
 /**
  * Returns the bg + text class pair for a feature surface, cycling at
- * `FEATURE_SURFACE_COUNT`. Pass any non-negative integer; the helper
- * wraps with modulo so callers don't have to bounds-check.
+ * `FEATURE_SURFACE_COUNT`. Pass any integer (positive or negative); the
+ * helper uses double-modulo to wrap into [0, FEATURE_SURFACE_COUNT-1]
+ * so callers don't have to bounds-check or worry about sign.
  */
 export function featureSurface(index: number): string {
   const safe = ((index % FEATURE_SURFACE_COUNT) + FEATURE_SURFACE_COUNT) %
