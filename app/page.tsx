@@ -23,6 +23,7 @@ export default function HomePage() {
         subhead={home.hero.subhead}
         supporting={home.hero.supporting}
         cta={home.hero.button}
+        bgVideo={{ src: "/hero.mp4" }}
       />
 
       <CredentialsBar items={site.credentials} />
