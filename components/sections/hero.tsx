@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PingPongVideo } from "@/components/media/ping-pong-video";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,11 @@ import { cn } from "@/lib/utils";
  * `--foreground`, `--primary`, etc. for the subtree. The rest of the
  * site stays on the light cream surface.
  *
- * Server component. No interactive state.
+ * Server component (the optional <PingPongVideo /> child is client-only).
+ *
+ * When `bgVideo` is set, the section renders a full-bleed muted video
+ * with a dark scrim behind the copy. The video pings forward → reverse →
+ * forward seamlessly. See `<PingPongVideo />` for the loop mechanics.
  *
  * CTA convention: the trailing arrow (e.g. "Get in touch →") lives in
  * `cta.label` so it is content-controlled — components do not append it.
@@ -25,11 +30,46 @@ export type HeroProps = {
     label: string;
     href: string;
   };
+  bgVideo?: {
+    src: string;
+    poster?: string;
+  };
 };
 
-export function Hero({ eyebrow, headline, subhead, supporting, cta }: HeroProps) {
+export function Hero({
+  eyebrow,
+  headline,
+  subhead,
+  supporting,
+  cta,
+  bgVideo,
+}: HeroProps) {
   return (
-    <section className="dark bg-background text-foreground">
+    <section
+      className={cn(
+        "dark bg-background text-foreground",
+        bgVideo && "relative isolate overflow-hidden",
+      )}
+    >
+      {bgVideo ? (
+        <>
+          <PingPongVideo
+            src={bgVideo.src}
+            poster={bgVideo.poster}
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+          {/*
+           * Dark scrim ensures display copy stays legible regardless of
+           * which video frame is on screen. `bg-black/60` reads ~5.5:1
+           * between white text and the underlying frame on average; tune
+           * if a specific frame is too bright.
+           */}
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-black/60"
+          />
+        </>
+      ) : null}
       <div className="mx-auto max-w-4xl px-6 pt-24 pb-20 md:pt-32 md:pb-28">
         {eyebrow ? (
           <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
