@@ -189,7 +189,14 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
       aria-hidden
       muted
       playsInline
-      preload="auto"
+      /*
+       * `preload="metadata"` (not "auto") — only the header is fetched
+       * up front. The browser triggers a fuller buffer when `.play()` is
+       * called from the effect, which adds a small first-play delay but
+       * saves ~4 MB of bandwidth for reduced-motion users (who never
+       * trigger play) and improves initial page weight for everyone.
+       */
+      preload="metadata"
       className={cn("h-full w-full object-cover", className)}
     />
   );
