@@ -1,8 +1,13 @@
+import { featureSurface } from "@/lib/feature-surfaces";
+import { cn } from "@/lib/utils";
+
 /**
- * Clay-styled "Outcome." callout — H2 + paragraph on a `bg-secondary`
- * surface. Used at the bottom of each service-detail page to give the
- * concluding promise its own visual weight, distinct from the regular
- * prose sections above.
+ * "Outcome." callout — H2 + paragraph on a saturated brand surface
+ * (Clay's deep teal / Miro's saturated blue, both index 1 → "featured"
+ * surface per the DESIGN.md pricing-tier-card-featured pattern). Used
+ * at the bottom of each service-detail page to give the concluding
+ * promise its own visual weight, distinct from the regular prose
+ * sections above.
  *
  * Server component.
  *
@@ -17,11 +22,11 @@ export type OutcomeBlockProps = {
 
 export function OutcomeBlock({ headline, body }: OutcomeBlockProps) {
   return (
-    <div className="bg-secondary rounded-2xl p-8 md:p-12">
+    <div className={cn("rounded-2xl p-8 md:p-12 shadow-md", featureSurface(1))}>
       <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl lg:text-5xl">
         {headline}
       </h2>
-      <p className="text-muted-foreground mt-6 text-lg md:text-xl">{body}</p>
+      <p className="mt-6 text-lg opacity-90 md:text-xl">{body}</p>
     </div>
   );
 }

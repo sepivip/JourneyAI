@@ -43,6 +43,18 @@
   --color-surface-soft: var(--surface-soft);
   --color-surface-card: var(--surface-card);
   --color-surface-strong: var(--surface-strong);
+  --color-feature-1: var(--feature-1);
+  --color-feature-1-foreground: var(--feature-1-foreground);
+  --color-feature-2: var(--feature-2);
+  --color-feature-2-foreground: var(--feature-2-foreground);
+  --color-feature-3: var(--feature-3);
+  --color-feature-3-foreground: var(--feature-3-foreground);
+  --color-feature-4: var(--feature-4);
+  --color-feature-4-foreground: var(--feature-4-foreground);
+  --color-feature-5: var(--feature-5);
+  --color-feature-5-foreground: var(--feature-5-foreground);
+  --color-feature-6: var(--feature-6);
+  --color-feature-6-foreground: var(--feature-6-foreground);
   --radius-sm: calc(var(--radius) * 0.4);
   --radius-md: calc(var(--radius) * 0.55);
   --radius-lg: calc(var(--radius) * 0.7);
@@ -120,6 +132,30 @@
   --sidebar-border: oklch(0.91 0 0);
   --sidebar-ring: oklch(0.665 0.184 39.5);
 
+  /*
+   * Clay's 6-color saturated feature surface palette — the brand voltage
+   * (per DESIGN.clay.md). `--feature-N` is the surface fill, `--feature-N-foreground`
+   * the text color tuned for WCAG 2 AA on that surface. Components cycle
+   * through 1..N for colored cards / process steps / bands.
+   *
+   * Foreground choice: only the deepest saturations (teal at L≈0.31) get
+   * white text. Every other surface gets dark ink (#0a0a0a). Clay's own
+   * design note suggested white-on-pink, but pink #ff4d8b ≈ L 0.69 with
+   * white text is only ~2.7:1 — fails AA. Dark ink on pink reads ~7:1.
+   */
+  --feature-1: oklch(0.69 0.225 5); /* Clay brand-pink #ff4d8b */
+  --feature-1-foreground: oklch(0.16 0 0);
+  --feature-2: oklch(0.31 0.025 198); /* Clay brand-teal #1a3a3a */
+  --feature-2-foreground: oklch(0.985 0.005 80);
+  --feature-3: oklch(0.74 0.107 295); /* Clay brand-lavender #b8a4ed */
+  --feature-3-foreground: oklch(0.16 0 0);
+  --feature-4: oklch(0.825 0.115 50); /* Clay brand-peach #ffb084 */
+  --feature-4-foreground: oklch(0.16 0 0);
+  --feature-5: oklch(0.81 0.137 80); /* Clay brand-ochre #e8b94a */
+  --feature-5-foreground: oklch(0.16 0 0);
+  --feature-6: oklch(0.83 0.058 170); /* Clay brand-mint #a4d4c5 */
+  --feature-6-foreground: oklch(0.16 0 0);
+
   /* Type stacks — Clay uses Fraunces for display, Inter for body. */
   --font-display-theme: var(--font-fraunces);
   --font-sans-theme: var(--font-inter);
@@ -171,6 +207,26 @@
   --sidebar-accent-foreground: oklch(0.18 0.04 270);
   --sidebar-border: oklch(0.92 0.005 270);
   --sidebar-ring: oklch(0.665 0.184 39.5);
+
+  /*
+   * Miro's sticky-note feature palette (per DESIGN.miro.md). Like Clay,
+   * only the deepest saturations (blue at L≈0.55) take white text;
+   * brighter sat surfaces use the deep-navy ink. Brand consistency =
+   * Journey AI orange stays --primary; the feature ladder is the
+   * sticky-note voltage.
+   */
+  --feature-1: oklch(0.88 0.176 92); /* Miro brand-yellow #ffd02f */
+  --feature-1-foreground: oklch(0.18 0.04 270);
+  --feature-2: oklch(0.55 0.225 268); /* Miro brand-blue #4262ff */
+  --feature-2-foreground: oklch(0.985 0.005 80);
+  --feature-3: oklch(0.7 0.234 0); /* Miro brand-pink #ff5ca8 */
+  --feature-3-foreground: oklch(0.18 0.04 270);
+  --feature-4: oklch(0.76 0.115 170); /* Miro brand-green #52c8a3 */
+  --feature-4-foreground: oklch(0.18 0.04 270);
+  --feature-5: oklch(0.62 0.218 295); /* Miro brand-purple #a86bff */
+  --feature-5-foreground: oklch(0.985 0.005 80);
+  --feature-6: oklch(0.96 0.084 100); /* Miro brand-yellow-soft #fff3a8 */
+  --feature-6-foreground: oklch(0.18 0.04 270);
 
   /* Miro uses a geometric sans — Inter for both display + body. */
   --font-display-theme: var(--font-inter);

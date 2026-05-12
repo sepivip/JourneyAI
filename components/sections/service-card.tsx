@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import type { Service } from "@/content/services";
+import { featureSurface } from "@/lib/feature-surfaces";
+import { cn } from "@/lib/utils";
 
 /**
  * Overview card for a single service. Used by `ServiceCardGrid` on the
@@ -15,37 +17,45 @@ import type { Service } from "@/content/services";
  *   - matches the rest of the site's directness — the card IS the link
  *   - no nested interactive elements / a11y traps
  *
- * The visible "See full details →" line at the bottom is presentational —
- * the `<a>` semantics live on the wrapping `<Link>`.
+ * The card surface comes from `featureSurface(colorIndex)` so cards
+ * cycle through the saturated brand palette (Clay's pink/teal/lavender
+ * /peach/... or Miro's sticky-note set). Body copy uses `opacity-80/85`
+ * (relative to the contextual foreground) instead of `text-muted-foreground`
+ * — the global muted token is tuned for the page background, not the
+ * saturated card.
  */
 export type ServiceCardProps = {
   service: Service;
+  colorIndex: number;
 };
 
-export function ServiceCard({ service }: ServiceCardProps) {
+export function ServiceCard({ service, colorIndex }: ServiceCardProps) {
   return (
     <Link
       href={`/services/${service.slug}`}
-      className="bg-card focus-visible:ring-ring focus-visible:ring-offset-background block rounded-2xl border p-8 transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      className={cn(
+        "focus-visible:ring-ring focus-visible:ring-offset-background block rounded-2xl p-8 shadow-sm transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        featureSurface(colorIndex),
+      )}
     >
-      <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+      {/*
+       * `opacity-80` (not lower) — anything below ~80% drops below WCAG 2 AA
+       * 4.5:1 for `text-xs` on the most saturated card surfaces (pink,
+       * ochre). Caught by axe-core. The tag still reads "quieter" than
+       * the headline because it's text-xs + uppercase, without needing
+       * extra opacity.
+       */}
+      <p className="text-xs font-medium tracking-widest uppercase opacity-80">
         {service.tag}
       </p>
       <h3 className="font-display mt-3 text-2xl font-semibold">{service.title}</h3>
-      <p className="text-muted-foreground mt-2">{service.cardLine}</p>
+      <p className="mt-2 opacity-85">{service.cardLine}</p>
       <p className="mt-4 text-base">{service.cardSummary}</p>
-      <p className="text-muted-foreground mt-4 text-sm italic">
+      <p className="mt-4 text-sm italic opacity-85">
         <span className="font-medium not-italic">Best for: </span>
         {service.bestFor}
       </p>
-      {/*
-       * `text-foreground` (not `text-primary`) — the brand orange is
-       * 3.01:1 against the warm-cream `bg-card`, below WCAG 2 AA's
-       * 4.5:1 for `text-sm` body text. The whole card is already the
-       * link target; this string is a directional cue, not the
-       * affordance. Dark text on cream reads cleanly at this size.
-       */}
-      <p className="text-foreground mt-6 text-sm font-medium">See full details →</p>
+      <p className="mt-6 text-sm font-medium">See full details →</p>
     </Link>
   );
 }
