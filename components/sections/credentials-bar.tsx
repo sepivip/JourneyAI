@@ -11,7 +11,7 @@ export type CredentialsBarProps = {
 
 export function CredentialsBar({ items }: CredentialsBarProps) {
   return (
-    <div className="mx-auto max-w-6xl px-6 py-6 text-center md:text-left">
+    <div className="mx-auto max-w-4xl px-6 py-6 text-center">
       <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
         {items.join(" · ")}
       </p>
