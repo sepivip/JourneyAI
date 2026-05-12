@@ -39,8 +39,14 @@ export const FEATURE_SURFACE_COUNT = FEATURE_SURFACE_CLASSES.length;
  * `.map((_, i) => featureSurface(i))` directly from a list).
  */
 export function featureSurface(index: number): string {
+  // `Math.trunc` first so a float index (e.g. from `(i + 0.5)`) can't
+  // make `safe` a non-integer and turn the lookup into `undefined`. The
+  // contract is "any integer"; truncating silently rounds toward zero
+  // rather than throwing, which keeps the helper non-failable at call
+  // sites that don't bounds-check.
+  const intIndex = Math.trunc(index);
   const safe =
-    ((index % FEATURE_SURFACE_COUNT) + FEATURE_SURFACE_COUNT) % FEATURE_SURFACE_COUNT;
+    ((intIndex % FEATURE_SURFACE_COUNT) + FEATURE_SURFACE_COUNT) % FEATURE_SURFACE_COUNT;
   // `safe` is mathematically in [0, FEATURE_SURFACE_COUNT-1] because of the
   // double-modulo above, and the table is the same length, so the lookup
   // is always defined. Non-null assertion documents that invariant for TS
