@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useActionState, useEffect, useId } from "react";
+import { startTransition, useActionState, useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 
 import { submitEnquiry, type EnquiryActionResult } from "@/app/contact/actions";
@@ -51,6 +51,7 @@ export function EnquiryForm() {
 
   const {
     register,
+    handleSubmit,
     formState: { errors },
     setError,
   } = useForm<EnquiryInput>({
@@ -68,6 +69,23 @@ export function EnquiryForm() {
       notes: "",
       website: "",
     },
+  });
+
+  // Wire client validation to the server action. Without this glue the
+  // form's native `action={formAction}` submit would skip the zodResolver
+  // entirely — invalid input would hit the server, then bounce back as a
+  // round-trip error. `handleSubmit(...)` runs validation first; on
+  // success we build a FormData manually and invoke `formAction` inside
+  // `startTransition` so `useActionState`'s `pending` flag still toggles.
+  const onSubmit = handleSubmit((data) => {
+    const fd = new FormData();
+    for (const [key, value] of Object.entries(data)) {
+      // Skip undefined (optional fields). Empty string IS a valid value
+      // for optional fields and the schema accepts it.
+      if (value === undefined) continue;
+      fd.append(key, typeof value === "string" ? value : String(value));
+    }
+    startTransition(() => formAction(fd));
   });
 
   // Mirror server-side field errors back into RHF so the inputs render
@@ -103,8 +121,15 @@ export function EnquiryForm() {
   // `min-h-11` here so the form is comfortable on mobile.
   const controlSizing = "min-h-11 text-base";
 
+  // Build `aria-describedby` as the union of hint + error IDs so screen
+  // readers announce both when present. The previous one-or-the-other
+  // wiring meant the hint was silent the moment an error appeared.
+  const describedBy = (id: string, hasHint: boolean, hasError: boolean) =>
+    [hasHint ? `${id}-hint` : null, hasError ? `${id}-error` : null].filter(Boolean).join(" ") ||
+    undefined;
+
   return (
-    <form action={formAction} noValidate className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       {state?.status === "error" && state.message ? (
         <div
           aria-live="polite"
@@ -125,8 +150,10 @@ export function EnquiryForm() {
         <Input
           id={`${formId}-name`}
           autoComplete="name"
+          required
+          aria-required
           aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? `${formId}-name-error` : undefined}
+          aria-describedby={describedBy(`${formId}-name`, true, !!errors.name)}
           className={controlSizing}
           {...register("name")}
         />
@@ -142,8 +169,10 @@ export function EnquiryForm() {
         <Input
           id={`${formId}-company`}
           autoComplete="organization"
+          required
+          aria-required
           aria-invalid={!!errors.company}
-          aria-describedby={errors.company ? `${formId}-company-error` : undefined}
+          aria-describedby={describedBy(`${formId}-company`, true, !!errors.company)}
           className={controlSizing}
           {...register("company")}
         />
@@ -158,8 +187,10 @@ export function EnquiryForm() {
       >
         <Input
           id={`${formId}-industry`}
+          required
+          aria-required
           aria-invalid={!!errors.industry}
-          aria-describedby={errors.industry ? `${formId}-industry-error` : undefined}
+          aria-describedby={describedBy(`${formId}-industry`, true, !!errors.industry)}
           className={controlSizing}
           {...register("industry")}
         />
@@ -175,8 +206,10 @@ export function EnquiryForm() {
         <Input
           id={`${formId}-role`}
           autoComplete="organization-title"
+          required
+          aria-required
           aria-invalid={!!errors.role}
-          aria-describedby={errors.role ? `${formId}-role-error` : undefined}
+          aria-describedby={describedBy(`${formId}-role`, true, !!errors.role)}
           className={controlSizing}
           {...register("role")}
         />
@@ -192,8 +225,10 @@ export function EnquiryForm() {
         <Input
           id={`${formId}-contact`}
           autoComplete="email"
+          required
+          aria-required
           aria-invalid={!!errors.contact}
-          aria-describedby={errors.contact ? `${formId}-contact-error` : undefined}
+          aria-describedby={describedBy(`${formId}-contact`, true, !!errors.contact)}
           className={controlSizing}
           {...register("contact")}
         />
@@ -209,8 +244,10 @@ export function EnquiryForm() {
         <Textarea
           id={`${formId}-challenge`}
           rows={5}
+          required
+          aria-required
           aria-invalid={!!errors.challenge}
-          aria-describedby={errors.challenge ? `${formId}-challenge-error` : undefined}
+          aria-describedby={describedBy(`${formId}-challenge`, true, !!errors.challenge)}
           className={cn(controlSizing, "min-h-32")}
           {...register("challenge")}
         />
@@ -224,8 +261,10 @@ export function EnquiryForm() {
       >
         <select
           id={`${formId}-service`}
+          required
+          aria-required
           aria-invalid={!!errors.service}
-          aria-describedby={errors.service ? `${formId}-service-error` : undefined}
+          aria-describedby={describedBy(`${formId}-service`, false, !!errors.service)}
           className={cn(
             "border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 flex w-full rounded-lg border bg-transparent px-3 py-2 text-base transition-colors outline-none focus-visible:ring-3 aria-invalid:ring-3 md:text-sm",
             controlSizing,
@@ -249,7 +288,7 @@ export function EnquiryForm() {
         <Input
           id={`${formId}-heardFrom`}
           aria-invalid={!!errors.heardFrom}
-          aria-describedby={errors.heardFrom ? `${formId}-heardFrom-error` : undefined}
+          aria-describedby={describedBy(`${formId}-heardFrom`, true, !!errors.heardFrom)}
           className={controlSizing}
           {...register("heardFrom")}
         />
@@ -265,7 +304,7 @@ export function EnquiryForm() {
           id={`${formId}-notes`}
           rows={5}
           aria-invalid={!!errors.notes}
-          aria-describedby={errors.notes ? `${formId}-notes-error` : undefined}
+          aria-describedby={describedBy(`${formId}-notes`, true, !!errors.notes)}
           className={cn(controlSizing, "min-h-32")}
           {...register("notes")}
         />
@@ -330,7 +369,13 @@ function Field({
         {required ? <span className="text-muted-foreground ml-1">*</span> : null}
       </Label>
       <div className="mt-2">{children}</div>
-      {hint && !error ? (
+      {/*
+       * Hint stays rendered even when an error is showing so screen
+       * readers can announce both via `aria-describedby` (the field
+       * input wires both IDs in). Visually the error sits beneath the
+       * hint — both stay subtle, the error in `text-destructive`.
+       */}
+      {hint ? (
         <p id={hintId} className="text-muted-foreground mt-1.5 text-sm">
           {hint}
         </p>

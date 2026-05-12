@@ -28,16 +28,60 @@ export const serviceInterest = [
  * Used by both the server action (`safeParse` on `FormData`) and the client
  * form (`zodResolver` for live validation).
  */
+// All required string fields are trimmed BEFORE length validation so
+// whitespace-only ("   ") and newline-padded ("\n\nfoo") inputs are
+// rejected the same as empty. Optional fields are also trimmed so
+// the email body doesn't carry stray surrounding whitespace.
+const requiredString = (min: number, msg: string, max = 120) =>
+  z
+    .string()
+    .transform((s) => s.trim())
+    .pipe(z.string().min(min, msg).max(max));
+
+// `contact` must be a recognisable address — either an email
+// (something@something.tld, basic shape) or a LinkedIn URL. A bare
+// "abc" technically passes `min(3)` but isn't actionable; this catches
+// that. We keep the message permissive ("Email or LinkedIn URL") so the
+// user understands both inputs are valid.
+const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+const linkedinLike = /^https?:\/\/(?:[\w.-]+\.)?linkedin\.com\//i;
+const contactSchema = z
+  .string()
+  .transform((s) => s.trim())
+  .pipe(
+    z
+      .string()
+      .min(3, "Email or LinkedIn URL required")
+      .max(255)
+      .refine(
+        (v) => emailLike.test(v) || linkedinLike.test(v),
+        "Please enter a valid email address or a LinkedIn profile URL",
+      ),
+  );
+
 export const enquirySchema = z.object({
-  name: z.string().min(2, "Please enter your name").max(120),
-  company: z.string().min(2, "Please enter your company").max(120),
-  industry: z.string().min(2, "Please enter your industry").max(120),
-  role: z.string().min(2, "Please enter your role").max(120),
-  contact: z.string().min(3, "Email or LinkedIn URL required").max(255),
-  challenge: z.string().min(20, "Please tell me a little more").max(4000),
+  name: requiredString(2, "Please enter your name"),
+  company: requiredString(2, "Please enter your company"),
+  industry: requiredString(2, "Please enter your industry"),
+  role: requiredString(2, "Please enter your role"),
+  contact: contactSchema,
+  challenge: requiredString(20, "Please tell me a little more", 4000),
   service: z.enum(serviceInterest),
-  heardFrom: z.string().max(255).optional().or(z.literal("")),
-  notes: z.string().max(4000).optional().or(z.literal("")),
+  // Optional fields: trim, accept empty string → undefined post-trim is
+  // fine, just allow empty as a valid value. Cap length so an attacker
+  // can't dump megabytes into the form.
+  heardFrom: z
+    .string()
+    .transform((s) => s.trim())
+    .pipe(z.string().max(255))
+    .optional()
+    .or(z.literal("")),
+  notes: z
+    .string()
+    .transform((s) => s.trim())
+    .pipe(z.string().max(4000))
+    .optional()
+    .or(z.literal("")),
   // Honeypot. Bots fill this field, humans don't see it. Parsing must
   // SUCCEED on any value (including non-empty) so the server action can
   // see the bot's input and silently drop it — rejecting at the schema
