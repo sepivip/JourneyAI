@@ -38,9 +38,13 @@ export async function sendEnquiry(input: EnquiryInput) {
     return;
   }
 
+  // `||` (not `??`) so an empty-string env var falls back to the default.
+  // Railway / Docker secret managers sometimes inject empty strings for
+  // unset keys, and `??` would treat that as a valid override and send
+  // `to: ""` straight to Resend (which rejects).
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_EMAIL ?? site.email;
-  const from = process.env.CONTACT_FROM ?? "Journey AI <hello@playerjourneyai.com>";
+  const to = process.env.CONTACT_EMAIL?.trim() || site.email;
+  const from = process.env.CONTACT_FROM?.trim() || "Journey AI <hello@playerjourneyai.com>";
   if (!apiKey) throw new Error("RESEND_API_KEY not configured");
 
   const resend = new Resend(apiKey);

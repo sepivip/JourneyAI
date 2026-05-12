@@ -36,10 +36,13 @@ export async function submitEnquiry(
   if (!parsed.success) {
     return { status: "error", fieldErrors: parsed.error.flatten().fieldErrors };
   }
-  // Honeypot — bots fill `website`, humans don't see it. Return `ok`
-  // (not `error`) so the bot sees the same confirmation a human would
-  // and doesn't probe further.
-  if (parsed.data.website) {
+  // Honeypot — bots fill `website`, humans don't see it. Trim before the
+  // truthy check: a password manager / browser autofill quirk could
+  // splash whitespace into the hidden input on a legitimate visit and
+  // we don't want to silently drop a real enquiry.
+  // Return `ok` (not `error`) so the bot sees the same confirmation a
+  // human would and doesn't probe further.
+  if (parsed.data.website && parsed.data.website.trim().length > 0) {
     return { status: "ok" };
   }
   try {
