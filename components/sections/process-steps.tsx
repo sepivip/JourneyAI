@@ -46,7 +46,15 @@ export function ProcessSteps({ process, className }: ProcessStepsProps) {
       {blocks.map((block) => (
         <div key={block.label}>
           <h3 className="font-display text-2xl font-semibold">{block.label}</h3>
-          <ol className="mt-6 space-y-4">
+          {/*
+           * `start={block.start}` makes the semantic OL numbering match the
+           * visible badge numbering across phase boundaries (block 2 starts
+           * at 6, etc.) — without it, each block's <ol> would reset to 1
+           * for screen readers even though the UI shows continuous numbers.
+           * The visible badge stays `aria-hidden` to avoid the SR
+           * announcing the number twice.
+           */}
+          <ol start={block.start} className="mt-6 space-y-4">
             {block.steps.map((step, i) => {
               const n = block.start + i;
               // Each step gets its own colored badge cycling through the

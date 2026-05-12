@@ -19,10 +19,12 @@ import { cn } from "@/lib/utils";
  *
  * The card surface comes from `featureSurface(colorIndex)` so cards
  * cycle through the saturated brand palette (Clay's pink/teal/lavender
- * /peach/... or Miro's sticky-note set). Body copy uses `opacity-80/85`
- * (relative to the contextual foreground) instead of `text-muted-foreground`
- * — the global muted token is tuned for the page background, not the
- * saturated card.
+ * /peach/... or Miro's sticky-note set). The supporting copy (tag,
+ * card-line, "Best for:" line) uses `opacity-80/85` to read as quieter
+ * than the headline + main summary, which stay at full contrast. The
+ * global `text-muted-foreground` is deliberately NOT used here — it's
+ * tuned for the page background, not for a saturated card surface, so
+ * it would either fail contrast or read as the wrong hue.
  */
 export type ServiceCardProps = {
   service: Service;
