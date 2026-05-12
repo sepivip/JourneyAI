@@ -8,7 +8,14 @@ import { test, expect } from "@playwright/test";
  * added in Phases 3-8 will extend the `PAGES` array as they land —
  * the assertions themselves are page-agnostic.
  */
-const PAGES = [{ path: "/", name: "home" }] as const;
+const PAGES = [
+  { path: "/", name: "home" },
+  { path: "/services", name: "services-overview" },
+  { path: "/services/crm-audit-sprint", name: "service-audit" },
+  { path: "/services/reactivation-strategy-build", name: "service-reactivation" },
+  { path: "/services/crm-strategy-workshop", name: "service-workshop" },
+  { path: "/services/fractional-crm-advisor", name: "service-fractional" },
+] as const;
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
@@ -143,6 +150,15 @@ for (const route of PAGES) {
 
     test("first CTA visible above the fold on mobile", async ({ page, viewport }) => {
       test.skip(viewport!.width >= 768, "mobile-only check");
+      // Hero-only check: this assertion exists to guarantee the dark
+      // hero on `/` keeps its primary CTA reachable on a 390x844 phone
+      // without a long scroll. Other routes (services overview, service
+      // detail) intentionally don't render a Hero — their primary CTA
+      // lives in the FooterCTA at the bottom of long-form content, by
+      // design. Skipping those keeps the contract honest (assert what
+      // we mean) instead of stretching the 1.5×-viewport budget until
+      // every page passes by accident.
+      test.skip(route.path !== "/", "hero-only check; non-hero pages have no above-the-fold CTA");
       // Scope to the hero — header has a hidden-on-mobile `/contact` nav
       // link, and the mobile drawer has another that's `inert`/closed.
       // The CTA we care about is the visible one inside the hero `<h1>` block.

@@ -1,0 +1,62 @@
+import { cn } from "@/lib/utils";
+
+/**
+ * Renders a service's "How it works." process as a sequence of labelled
+ * blocks (e.g. "Week 1 — Discovery", "Week 2 — Analysis"). The numbered
+ * steps within each block continue from where the previous block left
+ * off — i.e. block 1 has steps 1-5 and block 2 starts at 6. The
+ * continuous numbering is intentional: it mirrors how the brief reads
+ * each engagement as a single ordered list partitioned into phases.
+ *
+ * Server component.
+ *
+ * The step number uses `tabular-nums` so 1- and 2-digit numbers occupy
+ * the same horizontal column — keeping the start of each step's prose
+ * vertically aligned regardless of whether the step is `1.` or `12.`.
+ */
+export type ProcessBlock = {
+  label: string;
+  steps: readonly string[];
+};
+
+export type ProcessStepsProps = {
+  process: readonly ProcessBlock[];
+  className?: string;
+};
+
+export function ProcessSteps({ process, className }: ProcessStepsProps) {
+  // Compute the starting step number for each block by accumulating the
+  // step counts of all prior blocks. `reduce` keeps the running total
+  // local to the accumulator — `react-hooks/immutability` flags any
+  // closure-mutation pattern (e.g. `let cumulative` + `+=`) because such
+  // state would leak across renders of a Client Component.
+  const blocks = process.reduce<({ start: number } & ProcessBlock)[]>((acc, block) => {
+    const prev = acc[acc.length - 1];
+    const start = prev ? prev.start + prev.steps.length : 1;
+    acc.push({ ...block, start });
+    return acc;
+  }, []);
+
+  return (
+    <div className={cn("space-y-12", className)}>
+      {blocks.map((block) => (
+        <div key={block.label}>
+          <h3 className="font-display text-2xl font-semibold">{block.label}</h3>
+          <ol className="mt-6 space-y-4">
+            {block.steps.map((step, i) => {
+              const n = block.start + i;
+              return (
+                <li key={n} className="flex gap-4">
+                  <span className="font-display text-muted-foreground text-2xl tabular-nums">
+                    {n}.
+                  </span>
+                  <p className="pt-0.5 text-base md:text-lg">{step}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}
