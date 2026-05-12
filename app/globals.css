@@ -65,11 +65,25 @@
   --popover: oklch(0.99 0.018 90);
   --popover-foreground: oklch(0.16 0 0);
   --primary: oklch(0.665 0.184 39.5); /* Journey AI orange #E8642A */
-  --primary-foreground: oklch(1 0 0);
+  /*
+   * Dark text on orange (rather than white) — white-on-#E8642A is only
+   * 3.28:1, below WCAG 2 AA's 4.5:1 for normal text. The deep warm
+   * charcoal foreground hits ~5.5:1 on the brand orange and reads as
+   * crisp, slightly print-like (the convention in serious-tone design
+   * systems with warm primaries — Stripe, Linear, etc.).
+   */
+  --primary-foreground: oklch(0.16 0 0);
   --secondary: oklch(0.95 0.04 85); /* Clay surface-card #f5f0e0 */
   --secondary-foreground: oklch(0.16 0 0);
   --muted: oklch(0.95 0.04 85);
-  --muted-foreground: oklch(0.55 0 0); /* Clay muted #6a6a6a */
+  /*
+   * Darkened from Clay's #6a6a6a (oklch 0.55) to clear WCAG 2 AA's 4.5:1
+   * contrast threshold against warm-cream surfaces — particularly
+   * bg-secondary oklch(0.95 0.04 85) where 0.55 gave 4.21:1. 0.48 gives
+   * ~5:1 there and ~6:1 on the main background. Caught by axe-core in
+   * Phase 4 home a11y test.
+   */
+  --muted-foreground: oklch(0.48 0 0);
   --accent: oklch(0.92 0.04 85); /* Clay surface-strong #ebe6d6 */
   --accent-foreground: oklch(0.16 0 0);
   --destructive: oklch(0.577 0.245 27.325);
