@@ -8,7 +8,16 @@ import { test, expect } from "@playwright/test";
  * added in Phases 3-8 will extend the `PAGES` array as they land —
  * the assertions themselves are page-agnostic.
  */
-const PAGES = [{ path: "/", name: "home" }] as const;
+/**
+ * `hasHeroCta` flags routes whose first `<section>` is the dark Hero with
+ * a primary CTA. The "first CTA visible above the fold on mobile" check
+ * is hero-specific — content pages like `/about` have their CTA at the
+ * end of the page by design, so the assertion does not apply.
+ */
+const PAGES = [
+  { path: "/", name: "home", hasHeroCta: true },
+  { path: "/about", name: "about", hasHeroCta: false },
+] as const;
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
@@ -143,6 +152,7 @@ for (const route of PAGES) {
 
     test("first CTA visible above the fold on mobile", async ({ page, viewport }) => {
       test.skip(viewport!.width >= 768, "mobile-only check");
+      test.skip(!route.hasHeroCta, "route has no hero CTA — content page");
       // Scope to the hero — header has a hidden-on-mobile `/contact` nav
       // link, and the mobile drawer has another that's `inert`/closed.
       // The CTA we care about is the visible one inside the hero `<h1>` block.
