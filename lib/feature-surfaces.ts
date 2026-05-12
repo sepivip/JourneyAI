@@ -26,6 +26,17 @@ export const FEATURE_SURFACE_COUNT = FEATURE_SURFACE_CLASSES.length;
  * the palette length. Pass any integer (positive or negative); the
  * helper uses double-modulo to wrap into [0, FEATURE_SURFACE_COUNT-1]
  * so callers don't have to bounds-check or worry about sign.
+ *
+ * Indexing contract: the `index` argument is **0-based** even though
+ * the CSS tokens are 1-based —
+ *   `featureSurface(0)` → "bg-feature-1 text-feature-1-foreground"
+ *   `featureSurface(1)` → "bg-feature-2 text-feature-2-foreground"
+ *   ...
+ *   `featureSurface(5)` → "bg-feature-6 text-feature-6-foreground"
+ *   `featureSurface(6)` → wraps back to "bg-feature-1 ..."
+ *
+ * This matches how callers typically reach the helper (passing
+ * `.map((_, i) => featureSurface(i))` directly from a list).
  */
 export function featureSurface(index: number): string {
   const safe =
