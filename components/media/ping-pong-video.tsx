@@ -186,7 +186,7 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
       ref={videoRef}
       src={src}
       poster={poster}
-      aria-hidden
+      aria-hidden="true"
       muted
       playsInline
       /*

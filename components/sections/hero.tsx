@@ -65,7 +65,7 @@ export function Hero({
            * if a specific frame is too bright.
            */}
           <div
-            aria-hidden
+            aria-hidden="true"
             className="absolute inset-0 -z-10 bg-black/60"
           />
         </>

@@ -12,7 +12,10 @@ import { test, expect, type TestInfo } from "@playwright/test";
  * driven.
  */
 
-const HERO_VIDEO = 'section.dark video';
+// Tightened from `section.dark video` so the selector only matches the
+// decorative hero background video — guards against any future
+// decorative video being added under a `.dark` section.
+const HERO_VIDEO = 'section.dark video[aria-hidden="true"]';
 const TARGET_PROJECTS = new Set(["mobile-iphone", "mobile-safari"]);
 
 function skipIfNotTargetProject(testInfo: TestInfo) {
