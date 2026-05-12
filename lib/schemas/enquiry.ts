@@ -49,7 +49,11 @@ const requiredString = (min: number, msg: string, max = 120) =>
 // an `@` somewhere in its path would slip through a naive `.includes("@")`
 // check and get Resend to reject the send.
 export const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
-const linkedinLike = /^https?:\/\/(?:[\w.-]+\.)?linkedin\.com\//i;
+// LinkedIn URL — accept with or without scheme, with or without `www.`.
+// Real users in the brief's examples type both `https://linkedin.com/in/x`
+// and bare `linkedin.com/in/x`; rejecting the bare form would surface a
+// confusing "looks valid but isn't" error.
+const linkedinLike = /^(?:https?:\/\/)?(?:[\w.-]+\.)?linkedin\.com\//i;
 const contactSchema = z
   .string()
   .transform((s) => s.trim())
