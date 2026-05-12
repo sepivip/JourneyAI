@@ -8,7 +8,16 @@ import { test, expect } from "@playwright/test";
  * added in Phases 3-8 will extend the `PAGES` array as they land —
  * the assertions themselves are page-agnostic.
  */
-const PAGES = [{ path: "/", name: "home" }] as const;
+/**
+ * `hasHeroCta` flags routes whose first `<section>` is the dark Hero with
+ * a primary CTA. The "first CTA visible above the fold on mobile" check
+ * is hero-specific — content pages like `/about` have their CTA at the
+ * end of the page by design, so the assertion does not apply.
+ */
+const PAGES = [
+  { path: "/", name: "home", hasHeroCta: true },
+  { path: "/about", name: "about", hasHeroCta: false },
+] as const;
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
@@ -56,11 +65,18 @@ for (const route of PAGES) {
 
     test("touch targets >= 44x44", async ({ page }) => {
       // The 44x44 rule targets *primary interactive UI* — form controls,
-      // buttons, and structural-navigation anchors (header/footer/nav). It
-      // is NOT intended for inline body-text links (privacy, terms,
-      // citations in paragraphs), which are naturally line-height tall.
-      // Selector therefore intentionally excludes generic `a` elements
-      // outside structural containers.
+      // buttons, and structural-navigation anchors (header/footer/nav),
+      // plus primary CTA links rendered as styled `<a>`s in main content
+      // (Hero, FooterCTA, About-page CTA — all use `buttonVariants` and
+      // claim 44x44 compliance via their `min-h-11` augmentation). The
+      // CTA-link match is anchored on the `group/button` class that
+      // `buttonVariants` always emits at the start of its class string —
+      // a stable selector that doesn't depend on size variant or order.
+      //
+      // The rule is NOT intended for inline body-text links (privacy,
+      // terms, citations in paragraphs), which are naturally line-height
+      // tall. Selector therefore intentionally excludes generic `a`
+      // elements outside structural containers.
       const small = await page.evaluate(() => {
         const selectors = [
           "button",
@@ -71,6 +87,7 @@ for (const route of PAGES) {
           "header a[href]",
           "footer a[href]",
           "nav a[href]",
+          "a[class*='group/button']",
         ].join(", ");
         // Prefer the standard `Element.checkVisibility()` DOM API where
         // available (Chrome 105+, Safari 17.4+, Firefox 116+). It handles
@@ -143,6 +160,7 @@ for (const route of PAGES) {
 
     test("first CTA visible above the fold on mobile", async ({ page, viewport }) => {
       test.skip(viewport!.width >= 768, "mobile-only check");
+      test.skip(!route.hasHeroCta, "route has no hero CTA — content page");
       // Scope to the hero — header has a hidden-on-mobile `/contact` nav
       // link, and the mobile drawer has another that's `inert`/closed.
       // The CTA we care about is the visible one inside the hero `<h1>` block.
