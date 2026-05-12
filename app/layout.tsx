@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { ThemeSwitcherGate } from "@/components/theme/theme-switcher-gate";
 import { site } from "@/content/site";
 import { themePreloadScript } from "@/lib/themes";
 
@@ -79,12 +79,14 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        {/* `useSearchParams` inside <ThemeSwitcher> triggers a CSR bailout
-            at this boundary in Next 16 — Suspense scopes the bailout to
-            the switcher alone, keeping the rest of the layout statically
-            rendered. */}
+        {/* <ThemeSwitcherGate /> is a tiny "use client" component that reads
+            `?themes` / NEXT_PUBLIC_SHOW_THEME_SWITCHER and only then
+            dynamic-imports the heavier <ThemeSwitcher /> — keeps the
+            internal-only widget out of the public bundle. `useSearchParams`
+            triggers a CSR bailout in Next 16; Suspense scopes the bailout
+            to the gate. */}
         <Suspense fallback={null}>
-          <ThemeSwitcher />
+          <ThemeSwitcherGate />
         </Suspense>
       </body>
     </html>

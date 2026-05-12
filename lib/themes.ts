@@ -133,6 +133,11 @@ export function setActiveTheme(next: ThemeSlug): void {
  * persisted theme — without this, users with a non-default stored theme would
  * see the default for a frame while React hydrates.
  *
+ * Mirrors `setActiveTheme()` — removes every known `theme-*` class before
+ * adding the chosen one. Guards against ambiguous specificity if SSR ever
+ * starts pre-rendering a default class on <html>, or if a prior class is
+ * left behind by some other mechanism.
+ *
  * The script is intentionally tiny and try/catch-wrapped so anything weird
  * (private-mode storage failure, etc.) falls back to the default theme that
  * `:root` already mirrors.
@@ -144,6 +149,8 @@ export const themePreloadScript = `
   var stored=null;
   try{stored=localStorage.getItem(k);}catch(e){}
   var slug=allowed.indexOf(stored)>-1?stored:${JSON.stringify(DEFAULT_THEME)};
-  document.documentElement.classList.add("theme-"+slug);
+  var cl=document.documentElement.classList;
+  for(var i=0;i<allowed.length;i++)cl.remove("theme-"+allowed[i]);
+  cl.add("theme-"+slug);
 }catch(e){}})();
 `.trim();

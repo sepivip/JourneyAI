@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 import {
@@ -15,23 +14,17 @@ import { cn } from "@/lib/utils";
 /**
  * Floating widget that lets a viewer flip between themes.
  *
- * Gated visibility — only renders when `?themes` is present in the URL or
- * `NEXT_PUBLIC_SHOW_THEME_SWITCHER=1` at build time. Public visitors never
- * see it. To compare themes: open `/?themes`.
+ * Visibility is gated by <ThemeSwitcherGate />, which dynamic-imports this
+ * module only when `?themes` is present or `NEXT_PUBLIC_SHOW_THEME_SWITCHER=1`.
+ * This file therefore renders unconditionally — by the time it's loaded,
+ * the gate has already opened.
  */
 export function ThemeSwitcher() {
-  const searchParams = useSearchParams();
   const theme = useSyncExternalStore(
     subscribeActiveTheme,
     getActiveTheme,
     getServerActiveTheme,
   );
-
-  const enabledByQuery = searchParams.has("themes");
-  const enabledByEnv = process.env.NEXT_PUBLIC_SHOW_THEME_SWITCHER === "1";
-  if (!enabledByQuery && !enabledByEnv) {
-    return null;
-  }
 
   return (
     <div
