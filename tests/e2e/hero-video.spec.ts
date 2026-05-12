@@ -66,13 +66,17 @@ test.describe("hero video ping-pong", () => {
     await page.waitForTimeout(600);
 
     // Video should not have advanced. `currentTime` can briefly be a
-    // tiny non-zero (decoder warmup), so allow up to 0.2s of drift, but
-    // it must remain effectively still over the sample window.
+    // tiny non-zero (decoder warmup), so allow up to 0.2s of absolute
+    // drift in either direction — but it must remain effectively still
+    // over the sample window. Using Math.abs() so a reverse-direction
+    // seek (e.g. if the rAF loop fires despite reduced motion) also
+    // trips the assertion rather than passing as a "large negative is
+    // less than 0.2".
     const first = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
     await page.waitForTimeout(800);
     const second = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
 
-    expect(second - first).toBeLessThan(0.2);
+    expect(Math.abs(second - first)).toBeLessThan(0.2);
     expect(
       await video.evaluate((v: HTMLVideoElement) => v.paused),
     ).toBe(true);
