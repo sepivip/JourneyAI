@@ -238,13 +238,16 @@ export function MobileNav({ items }: MobileNavProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        // `aria-controls` only when the dialog is actually mounted (i.e.,
-        // open). The drawer is portaled to <body> client-side, so during
-        // SSR (and while closed) the element with this id doesn't exist —
-        // pointing `aria-controls` at a non-existent id is worse than
-        // omitting it. When `open` flips true, React mounts the portal
-        // and aria-controls becomes valid before any AT consumes it.
-        aria-controls={open ? panelId : undefined}
+        // `aria-controls` always points at `panelId` — the portal mounts
+        // the panel under <body> as soon as the component hydrates and
+        // keeps it there (inert + opacity-0 when closed). So after the
+        // initial client render, the relationship is permanently valid
+        // regardless of `open`. During the brief pre-hydration window
+        // the target doesn't exist yet (the portal hasn't mounted), but
+        // SR don't consume aria-controls instantly and the window is
+        // sub-frame in practice. `aria-haspopup="dialog"` carries the
+        // semantic for AT that read it before the portal lands.
+        aria-controls={panelId}
         aria-haspopup="dialog"
         aria-label="Open menu"
         className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
