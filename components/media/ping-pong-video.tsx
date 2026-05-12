@@ -190,13 +190,27 @@ export function PingPongVideo({ src, poster, className }: PingPongVideoProps) {
       muted
       playsInline
       /*
-       * `preload="metadata"` (not "auto") — only the header is fetched
-       * up front. The browser triggers a fuller buffer when `.play()` is
-       * called from the effect, which adds a small first-play delay but
-       * saves ~4 MB of bandwidth for reduced-motion users (who never
-       * trigger play) and improves initial page weight for everyone.
+       * `preload="auto"` — a *hint* to the browser to fetch the file
+       * aggressively (the spec leaves the actual policy to the UA; some
+       * browsers still throttle on slow connections / Data Saver). The
+       * reverse rAF phase seeks `currentTime` backward each frame, and
+       * the browser only renders frames that are already decoded — so
+       * we need the tail of the video buffered before reverse starts.
+       * With `preload="metadata"` (which we tried in BAT-683 to save
+       * bandwidth) the buffer stayed lean and reverse seeks landed on
+       * un-decoded territory — `currentTime` decremented but the
+       * visible frame froze mid-loop. `preload="auto"` makes the
+       * populated-buffer case dramatically more likely, even though it
+       * isn't a hard guarantee.
+       *
+       * Cost: reduced-motion users still trigger the auto preload and
+       * download the ~4 MB file even though they never see motion.
+       * Bandwidth optimisation belongs in a future PR (re-encode to a
+       * smaller file, or render the <video> element conditionally on
+       * `matchMedia('(prefers-reduced-motion: no-preference)').matches`
+       * — both have trade-offs the current code can't make at SSR time).
        */
-      preload="metadata"
+      preload="auto"
       className={cn("h-full w-full object-cover", className)}
     />
   );
