@@ -13,9 +13,10 @@ import { cn } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo";
 
 /**
- * Enumerate the 4 valid slugs at build so each detail page is fully
- * pre-rendered as static HTML (○ in `next build` output) rather than
- * SSR'd per-request. Source of truth is `content/services.ts`.
+ * Enumerate every valid slug from `content/services.ts` at build so each
+ * detail page is fully pre-rendered as static HTML rather than SSR'd
+ * per-request. Source of truth is the `services` array — adding or
+ * removing entries there flows through here automatically.
  */
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -25,8 +26,8 @@ export function generateStaticParams() {
  * Per-route SEO metadata. Next 16 delivers dynamic-route params as a
  * Promise, so this is `async` and awaits `params` before use. Returns
  * an empty object for unknown slugs — `generateStaticParams` already
- * filters to the 4 valid slugs at build time, so this branch is only
- * reachable in dev or via direct URL editing.
+ * enumerates every valid slug from `content/services.ts` at build, so
+ * this branch is only reachable in dev or via direct URL editing.
  */
 export async function generateMetadata({
   params,
@@ -43,11 +44,7 @@ export async function generateMetadata({
   });
 }
 
-export default async function ServiceDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const service = getService(slug);
   if (!service) notFound();
