@@ -8,7 +8,18 @@ import { test, expect } from "@playwright/test";
  * added in Phases 3-8 will extend the `PAGES` array as they land —
  * the assertions themselves are page-agnostic.
  */
-const PAGES = [{ path: "/", name: "home" }] as const;
+/**
+ * `heroCta: true` opts the route into the "first CTA visible above the
+ * fold on mobile" assertion. Set it on pages whose hero is anchored by
+ * a primary `/contact` action (Home). Leave it off for content pages
+ * that don't have a hero-level CTA — Who I Work With qualifies leads
+ * with copy first and lands its `/contact` link in the bottom FooterCTA
+ * by design.
+ */
+const PAGES = [
+  { path: "/", name: "home", heroCta: true },
+  { path: "/who-i-work-with", name: "wiww", heroCta: false },
+] as const;
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
@@ -143,6 +154,7 @@ for (const route of PAGES) {
 
     test("first CTA visible above the fold on mobile", async ({ page, viewport }) => {
       test.skip(viewport!.width >= 768, "mobile-only check");
+      test.skip(!route.heroCta, "route has no hero-level CTA");
       // Scope to the hero — header has a hidden-on-mobile `/contact` nav
       // link, and the mobile drawer has another that's `inert`/closed.
       // The CTA we care about is the visible one inside the hero `<h1>` block.
