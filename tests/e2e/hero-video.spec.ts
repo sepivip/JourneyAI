@@ -1,13 +1,13 @@
 import { test, expect, type TestInfo } from "@playwright/test";
 
 /**
- * Hero `<PingPongVideo />` contract (BAT-689 — always-play):
- *   - default: video plays forward at native rate.
+ * Hero `<video>` contract (BAT-691 — native loop):
+ *   - default: video plays forward at native rate; `loop` restarts on end.
  *   - `prefers-reduced-motion: reduce`: video ALSO plays. The brand-
  *     voltage product decision is to show the video to every visitor;
- *     `prefers-reduced-motion` is deliberately not honored. Test locks
- *     that intent so a future "respect the preference" change can't
- *     land silently.
+ *     `prefers-reduced-motion` is deliberately not honored (BAT-689).
+ *     Test locks that intent so a future "respect the preference" change
+ *     can't land silently.
  *
  * Gated to one Chromium + one WebKit project (same pattern as the theme
  * switcher spec).
@@ -42,7 +42,7 @@ async function assertVideoIsAdvancing(page: import("@playwright/test").Page) {
   expect(second).toBeGreaterThan(first);
 }
 
-test.describe("hero video ping-pong", () => {
+test.describe("hero video", () => {
   test("plays when reduced motion is OFF", async ({ page }, testInfo) => {
     skipIfNotTargetProject(testInfo);
     await page.emulateMedia({ reducedMotion: "no-preference" });
