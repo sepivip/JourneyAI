@@ -11,15 +11,21 @@ import { test, expect } from "@playwright/test";
 /**
  * `heroCta: true` opts the route into the "first CTA visible above the
  * fold on mobile" assertion. Set it on pages whose hero is anchored by
- * a primary `/contact` action (Home). Leave it off for content pages
- * that don't have a hero-level CTA — Who I Work With qualifies leads
- * with copy first and lands its `/contact` link in the bottom FooterCTA
- * by design.
+ * a primary `/contact` action (Home). Set `heroCta: false` on content
+ * pages that don't have a hero-level CTA — Who I Work With qualifies
+ * leads with copy first and lands its `/contact` link in the bottom
+ * FooterCTA by design.
+ *
+ * The flag is required on every entry. Omitting it is a type error
+ * (the assertion below pins each route to the `Route` shape) so the
+ * "first CTA above the fold" gate cannot silently flip on/off as new
+ * pages land.
  */
+type Route = { path: string; name: string; heroCta: boolean };
 const PAGES = [
   { path: "/", name: "home", heroCta: true },
-  { path: "/who-i-work-with", name: "wiww", heroCta: false },
-] as const;
+  { path: "/who-i-work-with", name: "who-i-work-with", heroCta: false },
+] as const satisfies readonly Route[];
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
