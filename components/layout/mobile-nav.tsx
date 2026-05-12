@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
@@ -141,36 +142,26 @@ export function MobileNav({ items }: MobileNavProps) {
     return () => document.removeEventListener("keydown", onTab);
   }, [open]);
 
-  return (
-    <div className="md:hidden">
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label="Open menu"
-        className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-      >
-        <Menu aria-hidden="true" className="size-6" />
-      </button>
-
-      {/* Backdrop + drawer. Rendered unconditionally so the transition has
-          something to animate against; visibility is driven by `open`.
-          `inert` (when closed) removes the subtree from the tab order and
-          accessibility tree — `pointer-events-none` + `opacity-0` alone
-          do NOT prevent keyboard focus from entering hidden children. */}
-      <div
-        className={cn(
-          // `overflow-hidden` clips the panel's `translate-x-full`
-          // off-screen position so it doesn't extend the document scroll
-          // width by `max-w-sm` (384px) when closed.
-          "fixed inset-0 z-50 overflow-hidden transition-opacity",
-          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
-        )}
-        aria-hidden={!open}
-        inert={!open ? true : undefined}
-      >
+  /*
+   * Drawer rendered into `document.body` via a portal so it escapes any
+   * ancestor that establishes a containing block for `position: fixed` —
+   * notably the sticky <header>'s `backdrop-filter: blur(...)` (per CSS
+   * spec, `backdrop-filter` makes the element a containing block for
+   * fixed descendants). Before the portal, the drawer was clipped to the
+   * 64px-tall header and only the X close button was visible on mobile.
+   */
+  const drawer = (
+    <div
+      className={cn(
+        // `overflow-hidden` clips the panel's `translate-x-full`
+        // off-screen position so it doesn't extend the document scroll
+        // width by `max-w-sm` (384px) when closed.
+        "fixed inset-0 z-50 overflow-hidden transition-opacity md:hidden",
+        open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+      )}
+      aria-hidden={!open}
+      inert={!open ? true : undefined}
+    >
         {/* Backdrop — click anywhere outside the panel closes the drawer.
             Implemented as a presentational `<div>` (not a focusable
             `<button>`) so it stays out of the tab order without needing
@@ -237,7 +228,33 @@ export function MobileNav({ items }: MobileNavProps) {
             ))}
           </nav>
         </div>
-      </div>
+    </div>
+  );
+
+  return (
+    <div className="md:hidden">
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label="Open menu"
+        className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      >
+        <Menu aria-hidden="true" className="size-6" />
+      </button>
+      {/*
+       * Portal is rendered conditionally on `typeof document !== "undefined"`
+       * so SSR (where `document` is unavailable) returns null cleanly; the
+       * portal activates on the first client render. The drawer is
+       * closed-by-default so the absence of the portal during SSR has no
+       * visible effect — and React hydrates without a mismatch because
+       * server and the first client paint both produce `null` here (the
+       * portal mounts immediately after into `document.body`, outside the
+       * hydrated tree).
+       */}
+      {typeof document !== "undefined" ? createPortal(drawer, document.body) : null}
     </div>
   );
 }

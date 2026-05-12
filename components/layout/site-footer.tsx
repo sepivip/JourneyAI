@@ -16,7 +16,15 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-border/60 bg-secondary mt-24 border-t md:mt-32">
+    /*
+     * No `mt-24` — when FooterCTA (also `bg-secondary`) sits directly above
+     * the footer, the margin reveals a strip of the lighter `bg-background`
+     * between them, which reads as an unintentional "white band". Letting
+     * the two cream bands touch keeps the page's bottom register cohesive.
+     * Pages that DON'T render FooterCTA above the footer can use the
+     * natural padding inside the footer to breathe.
+     */
+    <footer className="border-border/60 bg-secondary border-t">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-3 md:gap-8 md:py-16">
         <div>
           <p className="font-display text-2xl font-semibold tracking-tight">{site.name}</p>
