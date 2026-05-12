@@ -41,6 +41,31 @@ export function MobileNav({ items }: MobileNavProps) {
 
   const close = useCallback(() => setOpen(false), []);
 
+  // If the viewport crosses into `md+` while the drawer is open, the
+  // `md:hidden` CSS hides the drawer + trigger but `open` state stays true.
+  // That leaves `body.overflow = hidden` and the Escape/tab-trap listeners
+  // running for an invisible UI. Force-close on the breakpoint crossover.
+  //
+  // `matchMedia.addEventListener('change', ...)` is the modern API; older
+  // Safari/iOS (<14) only ship the deprecated addListener/removeListener.
+  // Feature-detect so we get the same listener semantics on both.
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 768px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    }
+    const legacy = mql as MediaQueryList & {
+      addListener?: (listener: (e: MediaQueryListEvent) => void) => void;
+      removeListener?: (listener: (e: MediaQueryListEvent) => void) => void;
+    };
+    legacy.addListener?.(onChange);
+    return () => legacy.removeListener?.(onChange);
+  }, []);
+
   // Close on Escape, lock body scroll while open.
   useEffect(() => {
     if (!open) return;
