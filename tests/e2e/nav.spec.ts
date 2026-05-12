@@ -85,14 +85,14 @@ test.describe("mobile nav drawer", () => {
 
     // The panel is `w-full max-w-sm` (≤ 384 px) right-aligned in a viewport
     // ≤ 390 px wide, so the visible backdrop strip on the left is only a
-    // few pixels — too narrow to click reliably with `page.mouse.click`.
-    // Dispatching the click on the backdrop element directly avoids the
-    // hit-test fragility while still exercising the same close handler.
-    await page.evaluate(() => {
-      const panel = document.querySelector('[role="dialog"][aria-label="Site menu"]');
-      const backdrop = panel?.parentElement?.firstElementChild as HTMLElement | undefined;
-      backdrop?.click();
-    });
+    // few pixels — `page.mouse.click(x, y)` is unreliable, and a centered
+    // `locator.click()` lands on the panel that covers the backdrop.
+    // `dispatchEvent("click")` fires through the locator API (waits for
+    // the element to be in DOM and respects actionability ordering)
+    // without performing the hit test, which is the exact semantic we
+    // want for an "did the backdrop's onClick handler fire" assertion.
+    const backdrop = page.locator(DRAWER_WRAPPER).locator("> div").first();
+    await backdrop.dispatchEvent("click");
     await expect(page.locator(DRAWER_WRAPPER)).toHaveAttribute("aria-hidden", "true");
     expect(
       await page.evaluate(() => document.body.style.overflow),
@@ -110,6 +110,27 @@ test.describe("mobile nav drawer", () => {
 
     await page.keyboard.press("Escape");
     await expect(page.locator(DRAWER_WRAPPER)).toHaveAttribute("aria-hidden", "true");
+    expect(
+      await page.evaluate(() => document.body.style.overflow),
+    ).not.toBe("hidden");
+  });
+
+  test("nav link click closes drawer and restores body scroll", async ({
+    page,
+  }, testInfo) => {
+    skipIfNotTargetProject(testInfo);
+
+    await page.goto("/");
+    await page.locator(HAMBURGER).click();
+    await expect(page.locator(DRAWER_WRAPPER)).toHaveAttribute("aria-hidden", "false");
+
+    // Tap "About" inside the drawer — exercises the link-click close path
+    // (which also opts OUT of the focus-restore-to-trigger because the
+    // user is navigating, not just dismissing).
+    await page.locator(DRAWER_WRAPPER).getByRole("link", { name: /about/i }).click();
+
+    await expect(page).toHaveURL(/\/about$/);
+    // After navigation, the wrapper unmounts and body overflow resets.
     expect(
       await page.evaluate(() => document.body.style.overflow),
     ).not.toBe("hidden");
