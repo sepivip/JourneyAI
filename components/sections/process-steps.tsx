@@ -1,3 +1,4 @@
+import type { ProcessBlock } from "@/content/services";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,12 +14,12 @@ import { cn } from "@/lib/utils";
  * The step number uses `tabular-nums` so 1- and 2-digit numbers occupy
  * the same horizontal column — keeping the start of each step's prose
  * vertically aligned regardless of whether the step is `1.` or `12.`.
+ *
+ * `ProcessBlock` is the canonical type from `content/services.ts` — the
+ * single source of truth for every service's process shape. Importing
+ * it here (rather than declaring an identical local type) prevents the
+ * two definitions from drifting if the content schema evolves.
  */
-export type ProcessBlock = {
-  label: string;
-  steps: readonly string[];
-};
-
 export type ProcessStepsProps = {
   process: readonly ProcessBlock[];
   className?: string;

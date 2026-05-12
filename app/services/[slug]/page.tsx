@@ -116,7 +116,18 @@ export default async function ServiceDetailPage({
           {service.ctaText}
         </Link>
         <p className="text-muted-foreground mt-6 text-sm">
-          <a href={`mailto:${site.email}`} className="hover:text-primary">
+          {/* Focus-visible ring matches the email link in `SiteFooter` so
+              keyboard users get the same indicator everywhere on the
+              site. We do NOT apply `min-h-11 min-w-11` here: this link
+              is a small-print fallback inside body copy, not a primary
+              action, and forcing a 44px box would distort the line
+              height of the surrounding `<p>`. The primary CTA is the
+              `<Link>` above, which inherits its 44px tap target from
+              `buttonVariants({ size: "lg" }) + "min-h-11"`. */}
+          <a
+            href={`mailto:${site.email}`}
+            className="hover:text-primary focus-visible:ring-ring focus-visible:ring-offset-background rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
             {site.email}
           </a>
         </p>
