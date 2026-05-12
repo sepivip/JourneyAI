@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { PingPongVideo } from "@/components/media/ping-pong-video";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,11 +11,16 @@ import { cn } from "@/lib/utils";
  * `--foreground`, `--primary`, etc. for the subtree. The rest of the
  * site stays on the light cream surface.
  *
- * Server component (the optional <PingPongVideo /> child is client-only).
+ * Server component.
  *
  * When `bgVideo` is set, the section renders a full-bleed muted video
- * with a dark scrim behind the copy. The video pings forward → reverse →
- * forward seamlessly. See `<PingPongVideo />` for the loop mechanics.
+ * with `loop` (native restart-from-frame-0) and a dark scrim behind the
+ * copy. The previous rAF-driven palindrome was abandoned (BAT-691) — it
+ * worked for `currentTime` but the browser doesn't reliably keep
+ * decoded frames around for reverse seeks, so the visible result was a
+ * freeze at the end followed by a jump back to 0. Native `loop` gives a
+ * predictable hard cut from last frame to first; acceptable trade given
+ * the slow-pan video has similar start/end framing.
  *
  * CTA convention: the trailing arrow (e.g. "Get in touch →") lives in
  * `cta.label` so it is content-controlled — components do not append it.
@@ -54,15 +58,21 @@ export function Hero({
       {bgVideo ? (
         <>
           {/*
-           * The hero video plays for ALL visitors — including those with
-           * `prefers-reduced-motion: reduce` — by deliberate product
-           * decision. The motion is a slow, non-vestibular pan across a
-           * fantasy landscape, not a flashing or rapid-camera effect, so
-           * the WCAG 2.3.3 risk is small.
+           * Plays for every visitor including those with reduced-motion
+           * (BAT-689). `autoPlay muted playsInline loop` is the modern
+           * cross-browser combo for muted decorative video. `aria-hidden`
+           * keeps the SR tree clean. `preload="auto"` lets the browser
+           * fetch the file eagerly so the first frame doesn't show black.
            */}
-          <PingPongVideo
+          <video
             src={bgVideo.src}
             poster={bgVideo.poster}
+            aria-hidden="true"
+            autoPlay
+            muted
+            playsInline
+            loop
+            preload="auto"
             className="absolute inset-0 -z-20 h-full w-full object-cover"
           />
           {/* Dark scrim — keeps display copy legible over any frame. */}

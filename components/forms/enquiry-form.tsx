@@ -56,7 +56,12 @@ export function EnquiryForm() {
     formState: { errors },
     setError,
   } = useForm<EnquiryInput>({
-    resolver: zodResolver(enquirySchema),
+    // `@hookform/resolvers/zod` 5.x's typings expect real zod 4.x but
+    // `zod 3.25.76`'s `/v4` preview surfaces a v4-shaped API at internal
+    // version 3.x.0 — so TS reports a `_zod.version.minor` mismatch even
+    // though the runtime is correct. Cast to bypass the type-only delta
+    // until we either move to real zod 4 or downgrade resolvers to 4.x.
+    resolver: zodResolver(enquirySchema as never),
     mode: "onTouched",
     defaultValues: {
       name: "",
