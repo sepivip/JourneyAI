@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { site } from "@/content/site";
 import { enquirySchema, serviceInterest, type EnquiryInput } from "@/lib/schemas/enquiry";
 import { cn } from "@/lib/utils";
 
@@ -109,8 +110,8 @@ export function EnquiryForm() {
       >
         Thank you — I have received your message and will be in touch within 48 hours. If you need
         to reach me directly in the meantime:{" "}
-        <a href="mailto:salome@playerjourneyai.com" className="hover:text-primary underline">
-          salome@playerjourneyai.com
+        <a href={`mailto:${site.email}`} className="hover:text-primary underline">
+          {site.email}
         </a>
       </div>
     );
@@ -131,8 +132,11 @@ export function EnquiryForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       {state?.status === "error" && state.message ? (
+        // `role="alert"` already implies an assertive live region for AT
+        // — adding `aria-live="polite"` on top conflicts with the implied
+        // assertion mode and causes inconsistent announcements across
+        // screen readers. Use the role alone for true alerts.
         <div
-          aria-live="polite"
           role="alert"
           className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm"
         >

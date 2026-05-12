@@ -43,7 +43,12 @@ const requiredString = (min: number, msg: string, max = 120) =>
 // "abc" technically passes `min(3)` but isn't actionable; this catches
 // that. We keep the message permissive ("Email or LinkedIn URL") so the
 // user understands both inputs are valid.
-const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+//
+// `emailLike` is also exported and used in `lib/email.ts` to decide
+// whether the `contact` value can power `replyTo` — a LinkedIn URL with
+// an `@` somewhere in its path would slip through a naive `.includes("@")`
+// check and get Resend to reject the send.
+export const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 const linkedinLike = /^https?:\/\/(?:[\w.-]+\.)?linkedin\.com\//i;
 const contactSchema = z
   .string()

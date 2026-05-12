@@ -1,5 +1,6 @@
 "use server";
 
+import { site } from "@/content/site";
 import { sendEnquiry } from "@/lib/email";
 import { enquirySchema } from "@/lib/schemas/enquiry";
 
@@ -48,8 +49,7 @@ export async function submitEnquiry(
     console.error("[enquiry] send failed", err);
     return {
       status: "error",
-      message:
-        "Something went wrong sending your enquiry. Please email salome@playerjourneyai.com directly.",
+      message: `Something went wrong sending your enquiry. Please email ${site.email} directly.`,
     };
   }
 }

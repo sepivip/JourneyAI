@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 
-import type { EnquiryInput } from "@/lib/schemas/enquiry";
+import { site } from "@/content/site";
+import { emailLike, type EnquiryInput } from "@/lib/schemas/enquiry";
 
 /**
  * Send an enquiry email to Salomé via Resend.
@@ -15,9 +16,18 @@ import type { EnquiryInput } from "@/lib/schemas/enquiry";
  *     show a friendly error) instead of crashing at module import time.
  *   - Plain-text email — keeps deliverability high and matches the
  *     boutique consultancy tone (no marketing HTML).
- *   - `replyTo` is set when the contact field contains an `@` so Salomé
- *     can reply straight from her inbox; LinkedIn-URL contacts fall back
- *     to the default reply-to (the `from` address).
+ *   - `replyTo` is set when the contact field matches the email regex
+ *     so Salomé can reply straight from her inbox. LinkedIn-URL contacts
+ *     fall back to the default reply-to (the `from` address). A naive
+ *     `includes("@")` check would let a LinkedIn URL with `@` in the
+ *     path slip through and trip Resend's `replyTo` validator.
+ *
+ * Recipient address resolution:
+ *   `site.email` (from `content/site.ts`) is the single source of truth
+ *   shown to users on the contact page and in the footer. The
+ *   `CONTACT_EMAIL` env var is treated as an OVERRIDE for staging /
+ *   tunnel-routed test inboxes; in production it should be unset so the
+ *   address users see matches where the email actually goes.
  *
  * Throws on configuration errors and on Resend API errors — the server
  * action wraps the call in a try/catch and surfaces a generic message.
@@ -29,10 +39,9 @@ export async function sendEnquiry(input: EnquiryInput) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_EMAIL;
+  const to = process.env.CONTACT_EMAIL ?? site.email;
   const from = process.env.CONTACT_FROM ?? "Journey AI <hello@playerjourneyai.com>";
   if (!apiKey) throw new Error("RESEND_API_KEY not configured");
-  if (!to) throw new Error("CONTACT_EMAIL not configured");
 
   const resend = new Resend(apiKey);
   const subject = `Enquiry — ${input.company} (${input.service})`;
@@ -54,7 +63,7 @@ export async function sendEnquiry(input: EnquiryInput) {
   const { error } = await resend.emails.send({
     from,
     to: [to],
-    replyTo: input.contact.includes("@") ? input.contact : undefined,
+    replyTo: emailLike.test(input.contact) ? input.contact : undefined,
     subject,
     text,
   });
