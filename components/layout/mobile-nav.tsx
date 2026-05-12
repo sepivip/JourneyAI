@@ -245,14 +245,15 @@ export function MobileNav({ items }: MobileNavProps) {
         <Menu aria-hidden="true" className="size-6" />
       </button>
       {/*
-       * Portal is rendered conditionally on `typeof document !== "undefined"`
-       * so SSR (where `document` is unavailable) returns null cleanly; the
-       * portal activates on the first client render. The drawer is
-       * closed-by-default so the absence of the portal during SSR has no
-       * visible effect — and React hydrates without a mismatch because
-       * server and the first client paint both produce `null` here (the
-       * portal mounts immediately after into `document.body`, outside the
-       * hydrated tree).
+       * Portal is rendered conditionally on `typeof document !== "undefined"`.
+       * On SSR the guard is false and we return `null` (`document` is
+       * unavailable on the server). On the client the guard is true on the
+       * first client render and `createPortal` mounts the drawer directly
+       * under `document.body` — that target is OUTSIDE the React-hydrated
+       * subtree, so there's no hydration mismatch even though server and
+       * client produce different output at this position. The drawer is
+       * closed-by-default, so the absence of the portal during the brief
+       * pre-hydration window has no visible effect.
        */}
       {typeof document !== "undefined" ? createPortal(drawer, document.body) : null}
     </div>
