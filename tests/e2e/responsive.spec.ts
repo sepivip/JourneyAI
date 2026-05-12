@@ -72,25 +72,43 @@ for (const route of PAGES) {
           "footer a[href]",
           "nav a[href]",
         ].join(", ");
-        // Use the standard `Element.checkVisibility()` DOM API rather
-        // than a hand-rolled tree walk — it correctly accounts for
-        // `display: none` ancestors, `visibility: hidden`, opacity:0,
-        // and content-visibility:auto-clipped elements. Supported in
-        // all modern browsers (Chrome 105+, Safari 17.4+, Firefox 116+).
+        // Prefer the standard `Element.checkVisibility()` DOM API where
+        // available (Chrome 105+, Safari 17.4+, Firefox 116+). It handles
+        // `display: none` ancestors, `visibility: hidden`, opacity 0, and
+        // `content-visibility: auto` correctly in one call.
+        //
+        // Fall back to a hand-rolled tree walk for older WebKit builds
+        // Playwright sometimes ships with (Safari < 17.4). Both branches
+        // produce the same answer for our use case.
+        type CheckVisibilityFn = (opts?: {
+          checkOpacity?: boolean;
+          checkVisibilityCSS?: boolean;
+          contentVisibilityAuto?: boolean;
+        }) => boolean;
+        const hasCheckVisibility =
+          typeof (Element.prototype as Element & { checkVisibility?: CheckVisibilityFn })
+            .checkVisibility === "function";
+        const isVisibleFallback = (el: Element): boolean => {
+          let cur: Element | null = el;
+          while (cur && cur !== document.body) {
+            const cs = window.getComputedStyle(cur);
+            if (cs.display === "none") return false;
+            if (cs.visibility === "hidden" || cs.visibility === "collapse") return false;
+            if (parseFloat(cs.opacity) === 0) return false;
+            cur = cur.parentElement;
+          }
+          return true;
+        };
         return Array.from(document.querySelectorAll(selectors))
           .filter((el) => {
-            const elt = el as HTMLElement & {
-              checkVisibility: (opts?: {
-                checkOpacity?: boolean;
-                checkVisibilityCSS?: boolean;
-                contentVisibilityAuto?: boolean;
-              }) => boolean;
-            };
-            const visible = elt.checkVisibility({
-              checkOpacity: true,
-              checkVisibilityCSS: true,
-              contentVisibilityAuto: true,
-            });
+            const elt = el as HTMLElement & { checkVisibility?: CheckVisibilityFn };
+            const visible = hasCheckVisibility
+              ? elt.checkVisibility!({
+                  checkOpacity: true,
+                  checkVisibilityCSS: true,
+                  contentVisibilityAuto: true,
+                })
+              : isVisibleFallback(elt);
             if (!visible) return false;
             const rect = elt.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) return false;
