@@ -13,7 +13,8 @@ import { test, expect } from "@playwright/test";
  * fold on mobile" assertion. Set it on pages whose hero is anchored by
  * a primary `/contact` action (Home). Set `heroCta: false` on content
  * pages whose hero qualifies leads with copy first and lands its
- * `/contact` link in the bottom FooterCTA by design (About, WIWW).
+ * `/contact` link in the bottom FooterCTA by design (About, WIWW, the
+ * services overview, and every service detail page).
  *
  * The flag is required on every entry. Omitting it is a type error
  * (the assertion below pins each route to the `Route` shape) so the
@@ -25,6 +26,19 @@ const PAGES = [
   { path: "/", name: "home", heroCta: true },
   { path: "/about", name: "about", heroCta: false },
   { path: "/who-i-work-with", name: "who-i-work-with", heroCta: false },
+  { path: "/services", name: "services-overview", heroCta: false },
+  { path: "/services/crm-audit-sprint", name: "service-audit", heroCta: false },
+  {
+    path: "/services/reactivation-strategy-build",
+    name: "service-reactivation",
+    heroCta: false,
+  },
+  { path: "/services/crm-strategy-workshop", name: "service-workshop", heroCta: false },
+  {
+    path: "/services/fractional-crm-advisor",
+    name: "service-fractional",
+    heroCta: false,
+  },
 ] as const satisfies readonly Route[];
 
 for (const route of PAGES) {
