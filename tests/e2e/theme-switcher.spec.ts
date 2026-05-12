@@ -65,12 +65,35 @@ test.describe("theme switcher", () => {
     skipIfNotTargetProject(testInfo);
 
     await page.goto("/?themes");
+
+    // Snapshot Clay's computed styles so we can prove they actually changed
+    // after the swap (not just the class name). This guards against the
+    // class-toggle-but-tokens-missing regression.
+    const before = await page.evaluate(() => ({
+      bg: getComputedStyle(document.body).backgroundColor,
+      radius: getComputedStyle(document.documentElement)
+        .getPropertyValue("--radius")
+        .trim(),
+    }));
+
     await page.locator(`${SWITCHER} button`, { hasText: "Miro" }).click();
 
     await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
     await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
       /Miro/,
     );
+
+    const after = await page.evaluate(() => ({
+      bg: getComputedStyle(document.body).backgroundColor,
+      radius: getComputedStyle(document.documentElement)
+        .getPropertyValue("--radius")
+        .trim(),
+    }));
+    // Clay → Miro changes both bg (warm cream → pure white) and radius
+    // (1.5rem → 0.75rem). Asserting both proves the `:root.theme-miro`
+    // block resolved, not just that the class flipped.
+    expect(after.bg).not.toEqual(before.bg);
+    expect(after.radius).not.toEqual(before.radius);
 
     const stored = await page.evaluate(
       (key) => localStorage.getItem(key),

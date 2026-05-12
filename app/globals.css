@@ -55,15 +55,18 @@
 /*
  * Multi-theme token system.
  *
- * Tokens live in named theme blocks (`.theme-clay`, `.theme-miro`). The block
- * is applied to <html> by the pre-paint script in `app/layout.tsx` (which
- * reads localStorage on first paint) and updated by `setActiveTheme()` in
- * `lib/themes.ts` when the user picks a different theme. Default = Clay
- * (mirrored at `:root` so SSR / no-JS renders Clay).
+ * Tokens live in named selectors `:root.theme-clay` and `:root.theme-miro`.
+ * The matching class (`theme-clay` / `theme-miro`) is applied to the
+ * <html> element by the pre-paint script in `app/layout.tsx` (which reads
+ * localStorage and adds the class BEFORE the browser's first paint) and
+ * updated by `setActiveTheme()` in `lib/themes.ts` when the user picks a
+ * different theme. Default = Clay (mirrored at the unscoped `:root` so
+ * SSR / no-JS / pre-script renders pick up Clay).
  *
- * Adding a theme = add `.theme-<name>` here + an entry in `lib/themes.ts`.
- * Pages keep working unchanged because they use semantic tokens
- * (`bg-secondary`, `text-foreground`, `--primary`) which re-resolve per block.
+ * Adding a theme = add a `:root.theme-<slug>` block here + an entry in
+ * `lib/themes.ts`. Pages keep working unchanged because they use semantic
+ * tokens (`bg-secondary`, `text-foreground`, `--primary`) which re-resolve
+ * per block.
  */
 
 :root,
