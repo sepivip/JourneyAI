@@ -1,6 +1,9 @@
 import { test, expect, type TestInfo } from "@playwright/test";
 
-import { THEME_STORAGE_KEY } from "@/lib/themes";
+// Relative import (not the `@/...` alias) — keeps the test self-contained
+// against any Playwright/Node path-resolver drift, even though the alias
+// currently resolves through tsconfig.
+import { THEME_STORAGE_KEY } from "../../lib/themes";
 
 /**
  * Theme switcher contract:
