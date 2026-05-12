@@ -20,13 +20,15 @@
 # production
 /build
 
-# env files (dev-workflow `.env` + Next.js `.env.local` — both gitignored)
+# env files (dev-workflow `.env` + Next.js `.env.local` — both gitignored).
+# `.env.example` is the documented placeholder template — committed.
 .env
 .env.local
 .env.*.local
 .env.development
 .env.production
 .env*
+!.env.example
 
 # misc
 .DS_Store
