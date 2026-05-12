@@ -7,10 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-sans-theme);
   --font-mono: var(--font-jetbrains-mono);
-  --font-display: var(--font-fraunces);
-  --font-heading: var(--font-fraunces);
+  --font-display: var(--font-display-theme);
+  --font-heading: var(--font-display-theme);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,11 +53,24 @@
 }
 
 /*
- * Journey AI brand — light mode (most of the site)
- * Canvas + surface ladder follows Clay's warm cream system.
- * Primary is Journey AI orange #E8642A.
+ * Multi-theme token system.
+ *
+ * Tokens live in named selectors `:root.theme-clay` and `:root.theme-miro`.
+ * The matching class (`theme-clay` / `theme-miro`) is applied to the
+ * <html> element by the pre-paint script in `app/layout.tsx` (which reads
+ * localStorage and adds the class BEFORE the browser's first paint) and
+ * updated by `setActiveTheme()` in `lib/themes.ts` when the user picks a
+ * different theme. Default = Clay (mirrored at the unscoped `:root` so
+ * SSR / no-JS / pre-script renders pick up Clay).
+ *
+ * Adding a theme = add a `:root.theme-<slug>` block here + an entry in
+ * `lib/themes.ts`. Pages keep working unchanged because they use semantic
+ * tokens (`bg-secondary`, `text-foreground`, `--primary`) which re-resolve
+ * per block.
  */
-:root {
+
+:root,
+:root.theme-clay {
   --background: oklch(0.99 0.018 90); /* Clay #fffaf0 — warm near-white */
   --foreground: oklch(0.16 0 0); /* Clay #0a0a0a — near-black ink */
   --card: oklch(0.97 0.025 85); /* Clay surface-soft #faf5e8 */
@@ -67,10 +80,7 @@
   --primary: oklch(0.665 0.184 39.5); /* Journey AI orange #E8642A */
   /*
    * Dark text on orange (rather than white) — white-on-#E8642A is only
-   * 3.28:1, below WCAG 2 AA's 4.5:1 for normal text. The deep warm
-   * charcoal foreground hits ~5.5:1 on the brand orange and reads as
-   * crisp, slightly print-like (the convention in serious-tone design
-   * systems with warm primaries — Stripe, Linear, etc.).
+   * 3.28:1, below WCAG 2 AA's 4.5:1. Dark gives ~5.5:1.
    */
   --primary-foreground: oklch(0.16 0 0);
   --secondary: oklch(0.95 0.04 85); /* Clay surface-card #f5f0e0 */
@@ -78,10 +88,8 @@
   --muted: oklch(0.95 0.04 85);
   /*
    * Darkened from Clay's #6a6a6a (oklch 0.55) to clear WCAG 2 AA's 4.5:1
-   * contrast threshold against warm-cream surfaces — particularly
-   * bg-secondary oklch(0.95 0.04 85) where 0.55 gave 4.21:1. 0.48 gives
-   * ~5:1 there and ~6:1 on the main background. Caught by axe-core in
-   * Phase 4 home a11y test.
+   * threshold against warm-cream surfaces. 0.48 gives ~5:1 on secondary
+   * and ~6:1 on the main background. Caught by axe-core in Phase 4.
    */
   --muted-foreground: oklch(0.48 0 0);
   --accent: oklch(0.92 0.04 85); /* Clay surface-strong #ebe6d6 */
@@ -89,7 +97,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.91 0 0); /* Clay hairline #e5e5e5 */
   --input: oklch(0.91 0 0);
-  --ring: oklch(0.665 0.184 39.5); /* brand orange focus ring */
+  --ring: oklch(0.665 0.184 39.5);
   --surface-soft: oklch(0.97 0.025 85);
   --surface-card: oklch(0.95 0.04 85);
   --surface-strong: oklch(0.92 0.04 85);
@@ -102,22 +110,84 @@
   --sidebar: oklch(0.97 0.025 85);
   --sidebar-foreground: oklch(0.16 0 0);
   --sidebar-primary: oklch(0.665 0.184 39.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  /*
+   * Dark ink on orange (matches `--primary-foreground` rationale above):
+   * white-on-orange is 3.28:1 (below WCAG 2 AA's 4.5:1 for normal text).
+   */
+  --sidebar-primary-foreground: oklch(0.16 0 0);
   --sidebar-accent: oklch(0.95 0.04 85);
   --sidebar-accent-foreground: oklch(0.16 0 0);
   --sidebar-border: oklch(0.91 0 0);
   --sidebar-ring: oklch(0.665 0.184 39.5);
+
+  /* Type stacks — Clay uses Fraunces for display, Inter for body. */
+  --font-display-theme: var(--font-fraunces);
+  --font-sans-theme: var(--font-inter);
+}
+
+/*
+ * Miro theme — pure white canvas, deep-navy ink, soft yellow sticky-note
+ * accents. Primary CTA stays Journey AI orange (this is the JourneyAI site,
+ * not Miro itself); the theme controls surface, ink, accent, radius, type.
+ */
+:root.theme-miro {
+  --background: oklch(1 0 0); /* pure white — Miro canvas */
+  --foreground: oklch(0.18 0.04 270); /* deep desaturated navy #050038 */
+  --card: oklch(0.98 0.005 270); /* surface-soft #f6f5fb */
+  --card-foreground: oklch(0.18 0.04 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.04 270);
+  --primary: oklch(0.665 0.184 39.5); /* Journey AI orange — brand-consistent */
+  --primary-foreground: oklch(0.16 0 0);
+  --secondary: oklch(0.97 0.06 95); /* Miro surface-card pale yellow #fffae0 */
+  --secondary-foreground: oklch(0.18 0.04 270);
+  --muted: oklch(0.97 0.06 95);
+  /*
+   * Cool/dark muted ink — Miro's palette is cool navy (Clay is warm). 0.42
+   * on navy reads ~5.2:1 on surface-card, ~7:1 on the white canvas.
+   */
+  --muted-foreground: oklch(0.42 0.025 270);
+  --accent: oklch(0.94 0.1 95); /* surface-strong #fff3a8 soft yellow */
+  --accent-foreground: oklch(0.18 0.04 270);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.005 270); /* hairline #e4e4eb */
+  --input: oklch(0.92 0.005 270);
+  --ring: oklch(0.665 0.184 39.5);
+  --surface-soft: oklch(0.98 0.005 270);
+  --surface-card: oklch(0.97 0.06 95);
+  --surface-strong: oklch(0.94 0.1 95);
+  --chart-1: oklch(0.665 0.184 39.5);
+  --chart-2: oklch(0.55 0.16 270); /* brand-blue */
+  --chart-3: oklch(0.68 0.18 350); /* brand-pink */
+  --chart-4: oklch(0.7 0.13 165); /* brand-green */
+  --chart-5: oklch(0.18 0.04 270);
+  --radius: 0.75rem; /* Miro lg = 12px — tighter than Clay */
+  --sidebar: oklch(0.98 0.005 270);
+  --sidebar-foreground: oklch(0.18 0.04 270);
+  --sidebar-primary: oklch(0.665 0.184 39.5);
+  /* Same WCAG rationale as Clay's `--sidebar-primary-foreground` above. */
+  --sidebar-primary-foreground: oklch(0.16 0 0);
+  --sidebar-accent: oklch(0.97 0.06 95);
+  --sidebar-accent-foreground: oklch(0.18 0.04 270);
+  --sidebar-border: oklch(0.92 0.005 270);
+  --sidebar-ring: oklch(0.665 0.184 39.5);
+
+  /* Miro uses a geometric sans — Inter for both display + body. */
+  --font-display-theme: var(--font-inter);
+  --font-sans-theme: var(--font-inter);
 }
 
 /*
  * Dark mode — scoped to hero sections via <section className="dark">.
- * Background uses Clay's surface-dark #0a1a1a. Orange brightens slightly
- * for AA contrast against the dark surface.
  *
- * NOTE: we set background-color/color on `.dark` itself (not just override
- * the CSS vars). Body's `bg-background`/`text-foreground` are resolved at
- * body scope using the light values; a wrapped section needs to apply the
- * dark vars to its own bg/color or its descendants render on the light bg.
+ * Currently Clay-tuned only. The deep-ink surface works well behind both
+ * palettes given the shared brand orange. If Miro ever needs a distinct dark
+ * treatment, add `:root.theme-miro .dark { ... }` overrides.
+ *
+ * NOTE: we set background-color/color on `.dark` itself (not just the vars).
+ * Body's `bg-background`/`text-foreground` are resolved at body scope using
+ * the light values; a wrapped section needs the dark vars to apply to its
+ * own bg/color or its descendants render on the light bg.
  */
 .dark {
   background-color: var(--background);

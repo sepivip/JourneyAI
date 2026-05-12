@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Suspense } from "react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ThemeSwitcherGate } from "@/components/theme/theme-switcher-gate";
 import { site } from "@/content/site";
+import { themePreloadScript } from "@/lib/themes";
 
 import "./globals.css";
 
@@ -44,7 +47,19 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      // `suppressHydrationWarning` only suppresses warnings on THIS element,
+      // not its children — needed because the preload script below mutates
+      // <html>'s className before React hydrates. Children still get hydration
+      // diff checking.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Pre-paint theme bootstrap. Runs blocking before the first paint
+            so `<html>` already carries `theme-X` when CSS resolves. Prevents
+            FOUC of the default theme flashing for users with a non-default
+            stored preference. */}
+        <script dangerouslySetInnerHTML={{ __html: themePreloadScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {/* Skip-to-content link. Visually hidden until focused — first
             interactive target on the page so keyboard users can bypass
@@ -64,6 +79,15 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        {/* <ThemeSwitcherGate /> is a tiny "use client" component that reads
+            `?themes` / NEXT_PUBLIC_SHOW_THEME_SWITCHER and only then
+            dynamic-imports the heavier <ThemeSwitcher /> — keeps the
+            internal-only widget out of the public bundle. `useSearchParams`
+            triggers a CSR bailout in Next 16; Suspense scopes the bailout
+            to the gate. */}
+        <Suspense fallback={null}>
+          <ThemeSwitcherGate />
+        </Suspense>
       </body>
     </html>
   );
