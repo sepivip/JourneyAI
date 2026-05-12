@@ -39,6 +39,10 @@ const PAGES = [
     name: "service-fractional",
     heroCta: false,
   },
+  // /contact has no hero — the page lands on direct contact info then
+  // the form. The primary CTA is the form's submit button at the bottom,
+  // not a `/contact` link, so `heroCta: false`.
+  { path: "/contact", name: "contact", heroCta: false },
 ] as const satisfies readonly Route[];
 
 for (const route of PAGES) {

@@ -17,6 +17,7 @@ const PAGES = [
   "/services/reactivation-strategy-build",
   "/services/crm-strategy-workshop",
   "/services/fractional-crm-advisor",
+  "/contact",
 ] as const;
 
 for (const path of PAGES) {
