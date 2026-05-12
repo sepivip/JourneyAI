@@ -14,7 +14,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
         <Link
           href="/"
-          className="font-display focus-visible:ring-ring focus-visible:ring-offset-background rounded-sm text-xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="font-display focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-11 items-center rounded-sm text-xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           aria-label={`${site.name} — home`}
         >
           {site.name}

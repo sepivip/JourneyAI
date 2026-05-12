@@ -11,19 +11,11 @@ import AxeBuilder from "@axe-core/playwright";
 const PAGES = ["/"] as const;
 
 for (const path of PAGES) {
-  test(`a11y: ${path}`, async ({ page }, testInfo) => {
-    // The Phase 1 placeholder uses `text-primary` (brand orange #E8642A)
-    // on the cream surface for an inline body link — contrast is 3.19:1,
-    // below WCAG AA's 4.5:1 for body text. The brand pair is correct for
-    // accents on dark backgrounds (Phase 3 hero) and for large display
-    // type; placeholder body usage will be removed when the real home
-    // page lands in Phase 4. Until then this audit is on hold.
-    if (path === "/") {
-      testInfo.skip(true, "home placeholder fails contrast — real page lands in Phase 4");
-      return;
-    }
+  test(`a11y: ${path}`, async ({ page }) => {
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
+    // `load` for consistency with responsive.spec.ts — Next.js prod
+    // never reaches `networkidle` within the test window.
+    await page.waitForLoadState("load");
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();

@@ -162,7 +162,10 @@ export function MobileNav({ items }: MobileNavProps) {
           do NOT prevent keyboard focus from entering hidden children. */}
       <div
         className={cn(
-          "fixed inset-0 z-50 transition-opacity",
+          // `overflow-hidden` clips the panel's `translate-x-full`
+          // off-screen position so it doesn't extend the document scroll
+          // width by `max-w-sm` (384px) when closed.
+          "fixed inset-0 z-50 overflow-hidden transition-opacity",
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         aria-hidden={!open}
