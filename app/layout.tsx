@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Suspense } from "react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { site } from "@/content/site";
+import { themePreloadScript } from "@/lib/themes";
 
 import "./globals.css";
 
@@ -44,7 +47,19 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      // `suppressHydrationWarning` only suppresses warnings on THIS element,
+      // not its children — needed because the preload script below mutates
+      // <html>'s className before React hydrates. Children still get hydration
+      // diff checking.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Pre-paint theme bootstrap. Runs blocking before the first paint
+            so `<html>` already carries `theme-X` when CSS resolves. Prevents
+            FOUC of the default theme flashing for users with a non-default
+            stored preference. */}
+        <script dangerouslySetInnerHTML={{ __html: themePreloadScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {/* Skip-to-content link. Visually hidden until focused — first
             interactive target on the page so keyboard users can bypass
@@ -64,6 +79,13 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        {/* `useSearchParams` inside <ThemeSwitcher> triggers a CSR bailout
+            at this boundary in Next 16 — Suspense scopes the bailout to
+            the switcher alone, keeping the rest of the layout statically
+            rendered. */}
+        <Suspense fallback={null}>
+          <ThemeSwitcher />
+        </Suspense>
       </body>
     </html>
   );
