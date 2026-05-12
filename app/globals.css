@@ -209,11 +209,12 @@
   --sidebar-ring: oklch(0.665 0.184 39.5);
 
   /*
-   * Miro's sticky-note feature palette (per DESIGN.miro.md). Like Clay,
-   * only the deepest saturations (blue at L≈0.55) take white text;
-   * brighter sat surfaces use the deep-navy ink. Brand consistency =
-   * Journey AI orange stays --primary; the feature ladder is the
-   * sticky-note voltage.
+   * Miro's sticky-note feature palette (per DESIGN.miro.md). The deepest
+   * saturations — blue at L≈0.55 and purple at L≈0.62 — take white text
+   * (both clear WCAG 2 AA at ~4.5:1+ against pure white). The brighter
+   * surfaces (yellow / pink / green / yellow-soft) use the deep-navy ink.
+   * Brand consistency = Journey AI orange stays --primary; the feature
+   * ladder is the sticky-note voltage.
    */
   --feature-1: oklch(0.88 0.176 92); /* Miro brand-yellow #ffd02f */
   --feature-1-foreground: oklch(0.18 0.04 270);

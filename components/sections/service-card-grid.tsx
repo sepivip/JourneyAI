@@ -21,10 +21,12 @@ export function ServiceCardGrid() {
     <div className="grid gap-6 md:grid-cols-2">
       {services.map((service, i) => (
         // `colorIndex` offset by 3 so the 4 service cards start at the 4th
-        // surface in the palette (peach/ochre/mint/coral for Clay,
-        // green/purple/yellow-soft/yellow for Miro). This keeps them
-        // distinct from the 3-up ThreePillars on Home which uses the
-        // first 3 surfaces.
+        // surface in the palette and the 4th card wraps back around (Clay:
+        // peach / ochre / mint / pink — wraps to index 0; Miro: green /
+        // purple / yellow-soft / yellow — wraps to index 0). This keeps
+        // them distinct from the 3-up ThreePillars on Home which uses the
+        // first 3 surfaces, and the wrap means no two adjacent cards on
+        // the same page share a colour.
         <ServiceCard key={service.slug} service={service} colorIndex={i + 3} />
       ))}
     </div>
