@@ -263,16 +263,19 @@ export function MobileNav({ items }: MobileNavProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        // `aria-controls` always points at `panelId` — the portal mounts
-        // the panel under <body> as soon as the component hydrates and
-        // keeps it there (inert + opacity-0 when closed). So after the
-        // initial client render, the relationship is permanently valid
-        // regardless of `open`. During the brief pre-hydration window
-        // the target doesn't exist yet (the portal hasn't mounted), but
-        // SR don't consume aria-controls instantly and the window is
-        // sub-frame in practice. `aria-haspopup="dialog"` carries the
-        // semantic for AT that read it before the portal lands.
-        aria-controls={panelId}
+        // `aria-controls` is set only on the client — the portaled dialog
+        // doesn't exist during SSR (the portal renders `null` while
+        // `document` is undefined), so a server-rendered aria-controls
+        // would dangle. After hydration, the portal mounts under <body>
+        // and keeps the panel in the DOM (inert/opacity-0 when closed),
+        // so the relationship is permanently valid client-side.
+        //
+        // The SSR→hydration attribute delta is patched silently by React
+        // 19 (attribute mismatches don't error, only content does), so
+        // no `suppressHydrationWarning` is needed on the button.
+        // `aria-haspopup="dialog"` carries the relationship semantic for
+        // AT that reach the trigger before the portal hydrates.
+        aria-controls={typeof document !== "undefined" ? panelId : undefined}
         aria-haspopup="dialog"
         aria-label="Open menu"
         className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
