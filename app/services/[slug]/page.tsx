@@ -13,6 +13,15 @@ import { cn } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo";
 
 /**
+ * Lock the route to only the slugs `generateStaticParams` enumerates.
+ * Without this, Next.js's default behaviour is to render unknown slugs
+ * on demand at request time, which would let any visitor hit the
+ * `!service` notFound branch in production via URL editing. We want the
+ * route to be strictly the set of services we ship.
+ */
+export const dynamicParams = false;
+
+/**
  * Enumerate every valid slug from `content/services.ts` at build so each
  * detail page is fully pre-rendered as static HTML rather than SSR'd
  * per-request. Source of truth is the `services` array — adding or
@@ -25,9 +34,9 @@ export function generateStaticParams() {
 /**
  * Per-route SEO metadata. Next 16 delivers dynamic-route params as a
  * Promise, so this is `async` and awaits `params` before use. Returns
- * an empty object for unknown slugs — `generateStaticParams` already
- * enumerates every valid slug from `content/services.ts` at build, so
- * this branch is only reachable in dev or via direct URL editing.
+ * an empty object for unknown slugs — `generateStaticParams` plus
+ * `dynamicParams = false` above means unknown slugs return 404 before
+ * this runs in production, so this branch only matters for dev.
  */
 export async function generateMetadata({
   params,

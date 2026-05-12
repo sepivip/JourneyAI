@@ -28,9 +28,11 @@ export type ProcessStepsProps = {
 export function ProcessSteps({ process, className }: ProcessStepsProps) {
   // Compute the starting step number for each block by accumulating the
   // step counts of all prior blocks. `reduce` keeps the running total
-  // local to the accumulator — `react-hooks/immutability` flags any
-  // closure-mutation pattern (e.g. `let cumulative` + `+=`) because such
-  // state would leak across renders of a Client Component.
+  // local to the accumulator instead of using a `let cumulative` +=
+  // pattern that mutates a closure variable across iterations — fine
+  // here in a Server Component, but the same shape would leak state
+  // across renders if this ever moved to a Client Component, so the
+  // reduce-only style stays consistent.
   const blocks = process.reduce<({ start: number } & ProcessBlock)[]>((acc, block) => {
     const prev = acc[acc.length - 1];
     const start = prev ? prev.start + prev.steps.length : 1;
