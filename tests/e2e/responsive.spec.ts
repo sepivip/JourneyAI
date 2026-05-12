@@ -9,15 +9,23 @@ import { test, expect } from "@playwright/test";
  * the assertions themselves are page-agnostic.
  */
 /**
- * `hasHeroCta` flags routes whose first `<section>` is the dark Hero with
- * a primary CTA. The "first CTA visible above the fold on mobile" check
- * is hero-specific — content pages like `/about` have their CTA at the
- * end of the page by design, so the assertion does not apply.
+ * `heroCta: true` opts the route into the "first CTA visible above the
+ * fold on mobile" assertion. Set it on pages whose hero is anchored by
+ * a primary `/contact` action (Home). Set `heroCta: false` on content
+ * pages whose hero qualifies leads with copy first and lands its
+ * `/contact` link in the bottom FooterCTA by design (About, WIWW).
+ *
+ * The flag is required on every entry. Omitting it is a type error
+ * (the assertion below pins each route to the `Route` shape) so the
+ * "first CTA above the fold" gate cannot silently flip on/off as new
+ * pages land.
  */
+type Route = { path: string; name: string; heroCta: boolean };
 const PAGES = [
-  { path: "/", name: "home", hasHeroCta: true },
-  { path: "/about", name: "about", hasHeroCta: false },
-] as const;
+  { path: "/", name: "home", heroCta: true },
+  { path: "/about", name: "about", heroCta: false },
+  { path: "/who-i-work-with", name: "who-i-work-with", heroCta: false },
+] as const satisfies readonly Route[];
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
@@ -160,7 +168,7 @@ for (const route of PAGES) {
 
     test("first CTA visible above the fold on mobile", async ({ page, viewport }) => {
       test.skip(viewport!.width >= 768, "mobile-only check");
-      test.skip(!route.hasHeroCta, "route has no hero CTA — content page");
+      test.skip(!route.heroCta, "route has no hero-level CTA");
       // Scope to the hero — header has a hidden-on-mobile `/contact` nav
       // link, and the mobile drawer has another that's `inert`/closed.
       // The CTA we care about is the visible one inside the hero `<h1>` block.

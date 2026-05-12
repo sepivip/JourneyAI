@@ -8,7 +8,7 @@ import AxeBuilder from "@axe-core/playwright";
  * Phases 3-8 extend this list as they ship — each new page MUST pass the
  * same audit on entry, not deferred.
  */
-const PAGES = ["/", "/about"] as const;
+const PAGES = ["/", "/about", "/who-i-work-with"] as const;
 
 for (const path of PAGES) {
   test(`a11y: ${path}`, async ({ page }) => {
