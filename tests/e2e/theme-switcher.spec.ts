@@ -10,23 +10,22 @@ import { THEME_STORAGE_KEY } from "@/lib/themes";
  *   - selection persists across reload via localStorage
  *   - storage-write failure does not desync the cache from the DOM
  *
- * Viewport-independent — each test guards with `skipIfNotTargetProject` so
- * the suite only runs once even though playwright.config.ts configures 5
- * projects.
- *
- * Also assumes `NEXT_PUBLIC_SHOW_THEME_SWITCHER` is unset / not `"1"`.
- * Preview environments that opt-in via that env var skip the "hidden on /"
- * assertion.
+ * Viewport-independent — each test guards with `skipIfNotTargetProject` and
+ * runs only on one Chromium + one WebKit project. Browser-engine signals
+ * worth covering: localStorage behaviour, classList timing, OKLCH color
+ * parsing. Going to 2 of the 5 configured projects (instead of 5) keeps the
+ * suite fast without losing engine coverage.
  */
 
 const SWITCHER = '[aria-label="Theme switcher"]';
-const SWITCHER_PROJECT = "mobile-iphone";
-const SWITCHER_ALWAYS_ON = process.env.NEXT_PUBLIC_SHOW_THEME_SWITCHER === "1";
+const SWITCHER_PROJECTS = new Set(["mobile-iphone", "mobile-safari"]);
+const RUNNER_HAS_ALWAYS_ON = process.env.NEXT_PUBLIC_SHOW_THEME_SWITCHER === "1";
+const RUNS_AGAINST_REMOTE = Boolean(process.env.PLAYWRIGHT_BASE_URL);
 
 function skipIfNotTargetProject(testInfo: TestInfo) {
   test.skip(
-    testInfo.project.name !== SWITCHER_PROJECT,
-    `viewport-independent — runs on ${SWITCHER_PROJECT} only`,
+    !SWITCHER_PROJECTS.has(testInfo.project.name),
+    `viewport-independent — runs on ${[...SWITCHER_PROJECTS].join(" / ")} only`,
   );
 }
 
@@ -36,8 +35,20 @@ test.describe("theme switcher", () => {
 
   test("hidden by default, visible with ?themes", async ({ page }, testInfo) => {
     skipIfNotTargetProject(testInfo);
+    // The visibility gate has TWO inputs: the URL `?themes` flag and the
+    // build-time `NEXT_PUBLIC_SHOW_THEME_SWITCHER` env var. We can only
+    // assert "hidden on /" when we know the server-under-test was built
+    // with the env var unset:
+    //   - local run: the runner's process.env IS the server's env, so
+    //     reading NEXT_PUBLIC_SHOW_THEME_SWITCHER here is authoritative.
+    //   - remote PLAYWRIGHT_BASE_URL: the runner has no insight into the
+    //     remote build's env. Skip rather than risk a false negative.
     test.skip(
-      SWITCHER_ALWAYS_ON,
+      RUNS_AGAINST_REMOTE,
+      "remote base URL — runner cannot infer server's NEXT_PUBLIC_SHOW_THEME_SWITCHER",
+    );
+    test.skip(
+      RUNNER_HAS_ALWAYS_ON,
       "NEXT_PUBLIC_SHOW_THEME_SWITCHER=1 makes the widget visible everywhere",
     );
 
