@@ -238,7 +238,14 @@ export function MobileNav({ items }: MobileNavProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        aria-controls={panelId}
+        // `aria-controls` only when the dialog is actually mounted (i.e.,
+        // open). The drawer is portaled to <body> client-side, so during
+        // SSR (and while closed) the element with this id doesn't exist —
+        // pointing `aria-controls` at a non-existent id is worse than
+        // omitting it. When `open` flips true, React mounts the portal
+        // and aria-controls becomes valid before any AT consumes it.
+        aria-controls={open ? panelId : undefined}
+        aria-haspopup="dialog"
         aria-label="Open menu"
         className="text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
