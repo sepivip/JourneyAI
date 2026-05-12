@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type TestInfo } from "@playwright/test";
 
 /**
  * Theme switcher contract:
@@ -8,19 +8,38 @@ import { test, expect } from "@playwright/test";
  *   - selection persists across reload via localStorage
  *   - storage-write failure does not desync the cache from the DOM
  *
- * Runs on a single project (default device) — the switcher behaviour does
- * not depend on viewport, so duplicating across all 5 Playwright projects
- * would burn CI time for no extra signal.
+ * Viewport-independent — each test guards with `skipIfNotTargetProject` so
+ * the suite only runs once even though playwright.config.ts configures 5
+ * projects.
+ *
+ * Also assumes `NEXT_PUBLIC_SHOW_THEME_SWITCHER` is unset / not `"1"`.
+ * Preview environments that opt-in via that env var skip the "hidden on /"
+ * assertion.
  */
 
 const SWITCHER = '[aria-label="Theme switcher"]';
 const STORAGE_KEY = "journey-ai-theme";
+const SWITCHER_PROJECT = "mobile-iphone";
+const SWITCHER_ALWAYS_ON = process.env.NEXT_PUBLIC_SHOW_THEME_SWITCHER === "1";
+
+function skipIfNotTargetProject(testInfo: TestInfo) {
+  test.skip(
+    testInfo.project.name !== SWITCHER_PROJECT,
+    `viewport-independent — runs on ${SWITCHER_PROJECT} only`,
+  );
+}
 
 test.describe("theme switcher", () => {
   // Each test runs in a fresh Playwright browser context with empty
   // localStorage by default, so no shared-state cleanup is needed.
 
-  test("hidden by default, visible with ?themes", async ({ page }) => {
+  test("hidden by default, visible with ?themes", async ({ page }, testInfo) => {
+    skipIfNotTargetProject(testInfo);
+    test.skip(
+      SWITCHER_ALWAYS_ON,
+      "NEXT_PUBLIC_SHOW_THEME_SWITCHER=1 makes the widget visible everywhere",
+    );
+
     await page.goto("/");
     await expect(page.locator(SWITCHER)).toHaveCount(0);
 
@@ -28,7 +47,11 @@ test.describe("theme switcher", () => {
     await expect(page.locator(SWITCHER)).toBeVisible();
   });
 
-  test("default theme is clay; html carries theme-clay class", async ({ page }) => {
+  test("default theme is clay; html carries theme-clay class", async ({
+    page,
+  }, testInfo) => {
+    skipIfNotTargetProject(testInfo);
+
     await page.goto("/?themes");
     await expect(page.locator("html")).toHaveClass(/(^|\s)theme-clay(\s|$)/);
     await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
@@ -36,11 +59,13 @@ test.describe("theme switcher", () => {
     );
   });
 
-  test("clicking Miro swaps html class and updates aria-pressed", async ({ page }) => {
+  test("clicking Miro swaps html class and updates aria-pressed", async ({
+    page,
+  }, testInfo) => {
+    skipIfNotTargetProject(testInfo);
+
     await page.goto("/?themes");
-    await page
-      .locator(`${SWITCHER} button`, { hasText: "Miro" })
-      .click();
+    await page.locator(`${SWITCHER} button`, { hasText: "Miro" }).click();
 
     await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
     await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
@@ -54,11 +79,13 @@ test.describe("theme switcher", () => {
     expect(stored).toBe("miro");
   });
 
-  test("theme persists across reload via localStorage", async ({ page }) => {
+  test("theme persists across reload via localStorage", async ({
+    page,
+  }, testInfo) => {
+    skipIfNotTargetProject(testInfo);
+
     await page.goto("/?themes");
-    await page
-      .locator(`${SWITCHER} button`, { hasText: "Miro" })
-      .click();
+    await page.locator(`${SWITCHER} button`, { hasText: "Miro" }).click();
     await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
 
     await page.reload();
@@ -72,7 +99,11 @@ test.describe("theme switcher", () => {
     );
   });
 
-  test("storage-write failure does not desync state from DOM", async ({ page }) => {
+  test("storage-write failure does not desync state from DOM", async ({
+    page,
+  }, testInfo) => {
+    skipIfNotTargetProject(testInfo);
+
     await page.addInitScript(() => {
       // Simulate a hardened browser where setItem throws (Safari private
       // mode for >5MB writes is the canonical real-world case). The store
@@ -88,9 +119,7 @@ test.describe("theme switcher", () => {
     });
 
     await page.goto("/?themes");
-    await page
-      .locator(`${SWITCHER} button`, { hasText: "Miro" })
-      .click();
+    await page.locator(`${SWITCHER} button`, { hasText: "Miro" }).click();
 
     // DOM updated despite the write throwing.
     await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);

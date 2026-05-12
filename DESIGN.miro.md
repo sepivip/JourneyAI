@@ -157,7 +157,7 @@ Component voltage comes from **sticky-note feature cards** — saturated single-
 ### Brand & Accent
 
 - **Primary** (`{colors.primary}` — #050038): All primary text + dark CTA variants. Deep desaturated navy.
-- **Brand Yellow** (`{colors.brand-yellow}` — #ffd02f): The signature CTA color. Used on the primary button. Also a sticky-note feature surface.
+- **Brand Yellow** (`{colors.brand-yellow}` — #ffd02f): Sticky-note feature surface and the source of the system's surface-card / surface-strong tints. **Not used as the primary CTA** in Journey AI's adaptation — `--primary` stays Journey AI orange (`#E8642A`) for cross-theme brand consistency.
 - **Brand Blue** (`{colors.brand-blue}` — #4262ff): Secondary feature card surface. Saturated cobalt.
 - **Brand Pink** (`{colors.brand-pink}` — #ff5ca8): Feature card surface for community / brand pages.
 - **Brand Green** (`{colors.brand-green}` — #52c8a3): Feature card surface for product/operations pages.
@@ -258,4 +258,4 @@ No shadows. The system depends on saturated color against pure white for depth.
 - Macan is licensed to Miro and not available as a public web font; DM Sans (Google Fonts) at weight 700 is the closest substitute.
 - Marker-scribble and arrow-doodle accent illustrations are commissioned assets, not system tokens.
 - The actual Miro product (infinite-canvas board, sticky notes, frames) shares tokens with the marketing site but adds product-specific components that are out of scope here.
-- This DESIGN.md was authored manually (the `npx getdesign@latest add miro` install was blocked by the local agent classifier); refine when the canonical token set is available.
+- This `DESIGN.miro.md` was authored manually (the `npx getdesign@latest add miro` install was blocked by the local agent classifier); refine when the canonical token set is available.
