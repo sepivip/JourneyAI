@@ -8,14 +8,38 @@ import { test, expect } from "@playwright/test";
  * added in Phases 3-8 will extend the `PAGES` array as they land —
  * the assertions themselves are page-agnostic.
  */
+/**
+ * `heroCta: true` opts the route into the "first CTA visible above the
+ * fold on mobile" assertion. Set it on pages whose hero is anchored by
+ * a primary `/contact` action (Home). Set `heroCta: false` on content
+ * pages whose hero qualifies leads with copy first and lands its
+ * `/contact` link in the bottom FooterCTA by design (About, WIWW, the
+ * services overview, and every service detail page).
+ *
+ * The flag is required on every entry. Omitting it is a type error
+ * (the assertion below pins each route to the `Route` shape) so the
+ * "first CTA above the fold" gate cannot silently flip on/off as new
+ * pages land.
+ */
+type Route = { path: string; name: string; heroCta: boolean };
 const PAGES = [
-  { path: "/", name: "home" },
-  { path: "/services", name: "services-overview" },
-  { path: "/services/crm-audit-sprint", name: "service-audit" },
-  { path: "/services/reactivation-strategy-build", name: "service-reactivation" },
-  { path: "/services/crm-strategy-workshop", name: "service-workshop" },
-  { path: "/services/fractional-crm-advisor", name: "service-fractional" },
-] as const;
+  { path: "/", name: "home", heroCta: true },
+  { path: "/about", name: "about", heroCta: false },
+  { path: "/who-i-work-with", name: "who-i-work-with", heroCta: false },
+  { path: "/services", name: "services-overview", heroCta: false },
+  { path: "/services/crm-audit-sprint", name: "service-audit", heroCta: false },
+  {
+    path: "/services/reactivation-strategy-build",
+    name: "service-reactivation",
+    heroCta: false,
+  },
+  { path: "/services/crm-strategy-workshop", name: "service-workshop", heroCta: false },
+  {
+    path: "/services/fractional-crm-advisor",
+    name: "service-fractional",
+    heroCta: false,
+  },
+] as const satisfies readonly Route[];
 
 for (const route of PAGES) {
   test.describe(`${route.name} (${route.path})`, () => {
@@ -63,11 +87,18 @@ for (const route of PAGES) {
 
     test("touch targets >= 44x44", async ({ page }) => {
       // The 44x44 rule targets *primary interactive UI* — form controls,
-      // buttons, and structural-navigation anchors (header/footer/nav). It
-      // is NOT intended for inline body-text links (privacy, terms,
-      // citations in paragraphs), which are naturally line-height tall.
-      // Selector therefore intentionally excludes generic `a` elements
-      // outside structural containers.
+      // buttons, and structural-navigation anchors (header/footer/nav),
+      // plus primary CTA links rendered as styled `<a>`s in main content
+      // (Hero, FooterCTA, About-page CTA — all use `buttonVariants` and
+      // claim 44x44 compliance via their `min-h-11` augmentation). The
+      // CTA-link match is anchored on the `group/button` class that
+      // `buttonVariants` always emits at the start of its class string —
+      // a stable selector that doesn't depend on size variant or order.
+      //
+      // The rule is NOT intended for inline body-text links (privacy,
+      // terms, citations in paragraphs), which are naturally line-height
+      // tall. Selector therefore intentionally excludes generic `a`
+      // elements outside structural containers.
       const small = await page.evaluate(() => {
         const selectors = [
           "button",
@@ -78,6 +109,7 @@ for (const route of PAGES) {
           "header a[href]",
           "footer a[href]",
           "nav a[href]",
+          "a[class*='group/button']",
         ].join(", ");
         // Prefer the standard `Element.checkVisibility()` DOM API where
         // available (Chrome 105+, Safari 17.4+, Firefox 116+). It handles
@@ -150,15 +182,7 @@ for (const route of PAGES) {
 
     test("first CTA visible above the fold on mobile", async ({ page, viewport }) => {
       test.skip(viewport!.width >= 768, "mobile-only check");
-      // Hero-only check: this assertion exists to guarantee the dark
-      // hero on `/` keeps its primary CTA reachable on a 390x844 phone
-      // without a long scroll. Other routes (services overview, service
-      // detail) intentionally don't render a Hero — their primary CTA
-      // lives in the FooterCTA at the bottom of long-form content, by
-      // design. Skipping those keeps the contract honest (assert what
-      // we mean) instead of stretching the 1.5×-viewport budget until
-      // every page passes by accident.
-      test.skip(route.path !== "/", "hero-only check; non-hero pages have no above-the-fold CTA");
+      test.skip(!route.heroCta, "route has no hero-level CTA");
       // Scope to the hero — header has a hidden-on-mobile `/contact` nav
       // link, and the mobile drawer has another that's `inert`/closed.
       // The CTA we care about is the visible one inside the hero `<h1>` block.

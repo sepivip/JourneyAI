@@ -10,6 +10,8 @@ import AxeBuilder from "@axe-core/playwright";
  */
 const PAGES = [
   "/",
+  "/about",
+  "/who-i-work-with",
   "/services",
   "/services/crm-audit-sprint",
   "/services/reactivation-strategy-build",
