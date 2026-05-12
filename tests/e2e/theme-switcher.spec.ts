@@ -1,5 +1,7 @@
 import { test, expect, type TestInfo } from "@playwright/test";
 
+import { THEME_STORAGE_KEY } from "@/lib/themes";
+
 /**
  * Theme switcher contract:
  *   - hidden on plain "/" (no `?themes`)
@@ -18,7 +20,6 @@ import { test, expect, type TestInfo } from "@playwright/test";
  */
 
 const SWITCHER = '[aria-label="Theme switcher"]';
-const STORAGE_KEY = "journey-ai-theme";
 const SWITCHER_PROJECT = "mobile-iphone";
 const SWITCHER_ALWAYS_ON = process.env.NEXT_PUBLIC_SHOW_THEME_SWITCHER === "1";
 
@@ -97,7 +98,7 @@ test.describe("theme switcher", () => {
 
     const stored = await page.evaluate(
       (key) => localStorage.getItem(key),
-      STORAGE_KEY,
+      THEME_STORAGE_KEY,
     );
     expect(stored).toBe("miro");
   });
@@ -127,19 +128,19 @@ test.describe("theme switcher", () => {
   }, testInfo) => {
     skipIfNotTargetProject(testInfo);
 
-    await page.addInitScript(() => {
+    await page.addInitScript((storageKey: string) => {
       // Simulate a hardened browser where setItem throws (Safari private
       // mode for >5MB writes is the canonical real-world case). The store
       // should fall back to its in-memory cache and keep the snapshot in
       // sync with the applied <html> class.
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key: string, value: string) {
-        if (key === "journey-ai-theme") {
+        if (key === storageKey) {
           throw new Error("simulated storage failure");
         }
         return original.call(this, key, value);
       };
-    });
+    }, THEME_STORAGE_KEY);
 
     await page.goto("/?themes");
     await page.locator(`${SWITCHER} button`, { hasText: "Miro" }).click();
