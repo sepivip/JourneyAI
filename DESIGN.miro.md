@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Miro
-description: A bright, collaborative-canvas system inspired by Miro.com. Anchors on pure white with bold yellow primary CTAs, geometric sans display type, and sticky-note-style feature surfaces in saturated playful colors — yellow, blue, pink, green. Brand voltage comes from the infinite-canvas metaphor, hand-drawn-feel accents (sticky notes, arrows, marker scribbles), and confident block typography. The default canvas reads as crisp and unornamented; the energy lives in the colored surfaces and the marker-style accents.
+description: A bright, collaborative-canvas system inspired by Miro.com — adapted for Journey AI. Anchors on pure white with deep-navy ink, sticky-note-style feature surfaces in soft yellow / blue / pink / green, and geometric sans display type. Brand voltage comes from the infinite-canvas metaphor, hand-drawn-feel accents (sticky notes, arrows, marker scribbles), and confident block typography. The default canvas reads as crisp and unornamented; the energy lives in the colored surfaces and the marker-style accents. **Note for this theme:** Journey AI's primary CTA stays the brand orange (#E8642A) across all themes — yellow lives here as a sticky-note surface, not as the primary button color. This is the deviation from real-Miro: this is the Journey AI site rendered in a Miro-flavored skin.
 
 colors:
   primary: "#050038"
@@ -136,7 +136,7 @@ spacing:
 
 ## Overview
 
-Miro.com's visual atmosphere is the **infinite-canvas metaphor** translated to a marketing site. The base is a **pure-white canvas** holding deep-navy ink type, and the brand voltage lives in **bright yellow primary CTAs** (`{colors.brand-yellow}` — #ffd02f) plus **sticky-note-style feature surfaces** in yellow, blue, pink, and green. The system reads as crisp and unornamented at the section level, with energy concentrated in the bold yellow CTAs, hand-drawn-feel accents (marker scribbles, arrow doodles), and confident block headlines.
+Miro.com's visual atmosphere is the **infinite-canvas metaphor** translated to a marketing site. The base is a **pure-white canvas** holding deep-navy ink type, and the brand voltage lives in **sticky-note-style feature surfaces** in soft yellow, blue, pink, and green. The system reads as crisp and unornamented at the section level, with energy concentrated in the saturated surfaces, hand-drawn-feel accents (marker scribbles, arrow doodles), and confident block headlines.
 
 Type voice runs **Macan** (Miro's licensed display face) with a geometric-sans fallback (DM Sans or Inter at weight 700). Display sizes use negative letter-spacing and confident weight — never delicate. Body type drops back to DM Sans / Inter at weight 400.
 
@@ -145,7 +145,7 @@ Component voltage comes from **sticky-note feature cards** — saturated single-
 **Key Characteristics:**
 
 - Pure white canvas (`{colors.canvas}` — #ffffff). No tint. The cleanliness IS the canvas metaphor.
-- Bright yellow primary CTAs (`{colors.brand-yellow}` — #ffd02f) with dark navy ink text on the yellow. This is the brand's signature: a small bright button on an empty white field.
+- Primary CTAs remain **Journey AI orange** (`#E8642A`) across all themes — this is the JourneyAI site rendered in a Miro-flavored skin. Yellow lives here as a sticky-note surface, not as the primary button.
 - 4-color sticky-note palette: `{colors.brand-yellow}`, `{colors.brand-blue}`, `{colors.brand-pink}`, `{colors.brand-green}`. Each surface gets a confident block headline.
 - Bold geometric headlines in `{typography.display-xl}` (64px / 700). Negative letter-spacing throughout.
 - Border radius is medium-soft: `{rounded.md}` (8px) for buttons + inputs, `{rounded.lg}` (12px) for cards, `{rounded.xl}` (16px) for feature surfaces.
@@ -209,11 +209,11 @@ No shadows. The system depends on saturated color against pure white for depth.
 
 ### Buttons
 
-**`button-primary`** — Background `{colors.brand-yellow}`, text `{colors.ink}` (deep navy), padding 14px × 24px, height 48px, rounded `{rounded.md}` (8px). The signature brand button. Never substituted.
+**`button-primary`** — Journey AI orange (`#E8642A`) with dark ink text, padding 14px × 24px, height 48px, rounded `{rounded.md}` (8px). The brand orange is preserved across all Journey AI themes so visitors recognise the CTA regardless of which theme they're viewing.
 
 **`button-secondary`** — Background `{colors.canvas}` (white), text `{colors.ink}`, 1.5px ink border.
 
-**`button-on-dark`** — Used on the deep-navy CTA band. Background `{colors.brand-yellow}`, text `{colors.ink}`.
+**`button-on-dark`** — Used on the deep-navy CTA band. Background Journey AI orange, text dark ink.
 
 ### Cards
 
@@ -232,7 +232,7 @@ No shadows. The system depends on saturated color against pure white for depth.
 ### Do
 
 - Anchor every page on pure white canvas (`{colors.canvas}` — #ffffff). No tint.
-- Use bright yellow primary CTAs as the signature brand voltage.
+- Keep the primary CTA as Journey AI orange — brand recognition is consistent across themes.
 - Use confident bold display weight (700) with negative letter-spacing.
 - Cycle sticky-note feature surfaces: yellow → blue → pink → green.
 - Keep the canvas unornamented — the energy is in the colored surfaces, not the background.
@@ -242,7 +242,7 @@ No shadows. The system depends on saturated color against pure white for depth.
 - Don't tint the canvas. Pure white is the contract.
 - Don't add shadows.
 - Don't drop the display weight below 700.
-- Don't replace the yellow primary with any other color.
+- Don't replace the Journey AI orange CTA with any other color, including the Miro yellow surface tone.
 
 ## Responsive Behavior
 

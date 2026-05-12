@@ -38,20 +38,57 @@ export function themeClassName(slug: ThemeSlug): string {
 }
 
 /**
- * External theme store — backed by localStorage + the <html> classList.
+ * External theme store — backed by an in-memory cache plus localStorage and
+ * the <html> classList for persistence + DOM application.
  *
  * Designed for `useSyncExternalStore`. Lives outside React so the pre-paint
  * script and React stay consistent.
+ *
+ * Read priority on the snapshot:
+ *   1. in-memory cache (truth after at least one write)
+ *   2. <html> class (truth after the pre-paint script has run)
+ *   3. localStorage (truth from a prior session)
+ *   4. DEFAULT_THEME
+ *
+ * The cache exists so storage failures don't desync subscribers from the
+ * applied CSS theme — if `setActiveTheme` fails to persist but updates the
+ * DOM, the snapshot still reports the active theme.
  */
 const themeListeners = new Set<() => void>();
+let activeThemeCache: ThemeSlug | null = null;
+
+function readFromDom(): ThemeSlug | null {
+  if (typeof document === "undefined") return null;
+  const classes = document.documentElement.classList;
+  for (const t of THEMES) {
+    if (classes.contains(themeClassName(t.slug))) return t.slug;
+  }
+  return null;
+}
+
+function readFromStorage(): ThemeSlug | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return isThemeSlug(stored) ? stored : null;
+  } catch {
+    // Storage can throw (Safari private mode etc.) — caller falls through.
+    return null;
+  }
+}
 
 function readActiveTheme(): ThemeSlug {
   if (typeof window === "undefined") return DEFAULT_THEME;
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (isThemeSlug(stored)) return stored;
-  } catch {
-    // Storage can throw (Safari private mode etc.) — fall through to default.
+  if (activeThemeCache !== null) return activeThemeCache;
+  const fromDom = readFromDom();
+  if (fromDom !== null) {
+    activeThemeCache = fromDom;
+    return fromDom;
+  }
+  const fromStorage = readFromStorage();
+  if (fromStorage !== null) {
+    activeThemeCache = fromStorage;
+    return fromStorage;
   }
   return DEFAULT_THEME;
 }
@@ -73,10 +110,13 @@ export function subscribeActiveTheme(listener: () => void): () => void {
 
 export function setActiveTheme(next: ThemeSlug): void {
   if (typeof window === "undefined") return;
+  // Update the in-memory cache first so subsequent reads are correct even
+  // if the localStorage write below throws.
+  activeThemeCache = next;
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {
-    // Persistence failure is non-fatal; DOM update below still happens.
+    // Persistence failure is non-fatal; cache + DOM stay coherent.
   }
   const root = document.documentElement;
   for (const t of THEMES) {

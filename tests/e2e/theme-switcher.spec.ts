@@ -1,0 +1,103 @@
+import { test, expect } from "@playwright/test";
+
+/**
+ * Theme switcher contract:
+ *   - hidden on plain "/" (no `?themes`)
+ *   - visible on "/?themes"
+ *   - clicking Miro flips `<html>` class + bg color
+ *   - selection persists across reload via localStorage
+ *   - storage-write failure does not desync the cache from the DOM
+ *
+ * Runs on a single project (default device) — the switcher behaviour does
+ * not depend on viewport, so duplicating across all 5 Playwright projects
+ * would burn CI time for no extra signal.
+ */
+
+const SWITCHER = '[aria-label="Theme switcher"]';
+const STORAGE_KEY = "journey-ai-theme";
+
+test.describe("theme switcher", () => {
+  // Each test runs in a fresh Playwright browser context with empty
+  // localStorage by default, so no shared-state cleanup is needed.
+
+  test("hidden by default, visible with ?themes", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(SWITCHER)).toHaveCount(0);
+
+    await page.goto("/?themes");
+    await expect(page.locator(SWITCHER)).toBeVisible();
+  });
+
+  test("default theme is clay; html carries theme-clay class", async ({ page }) => {
+    await page.goto("/?themes");
+    await expect(page.locator("html")).toHaveClass(/(^|\s)theme-clay(\s|$)/);
+    await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
+      /Clay/,
+    );
+  });
+
+  test("clicking Miro swaps html class and updates aria-pressed", async ({ page }) => {
+    await page.goto("/?themes");
+    await page
+      .locator(`${SWITCHER} button`, { hasText: "Miro" })
+      .click();
+
+    await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
+    await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
+      /Miro/,
+    );
+
+    const stored = await page.evaluate(
+      (key) => localStorage.getItem(key),
+      STORAGE_KEY,
+    );
+    expect(stored).toBe("miro");
+  });
+
+  test("theme persists across reload via localStorage", async ({ page }) => {
+    await page.goto("/?themes");
+    await page
+      .locator(`${SWITCHER} button`, { hasText: "Miro" })
+      .click();
+    await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
+
+    await page.reload();
+
+    // No flash of the default theme — the pre-paint script in <head>
+    // runs blocking before first paint, so the class is already set when
+    // CSS resolves.
+    await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
+    await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
+      /Miro/,
+    );
+  });
+
+  test("storage-write failure does not desync state from DOM", async ({ page }) => {
+    await page.addInitScript(() => {
+      // Simulate a hardened browser where setItem throws (Safari private
+      // mode for >5MB writes is the canonical real-world case). The store
+      // should fall back to its in-memory cache and keep the snapshot in
+      // sync with the applied <html> class.
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key: string, value: string) {
+        if (key === "journey-ai-theme") {
+          throw new Error("simulated storage failure");
+        }
+        return original.call(this, key, value);
+      };
+    });
+
+    await page.goto("/?themes");
+    await page
+      .locator(`${SWITCHER} button`, { hasText: "Miro" })
+      .click();
+
+    // DOM updated despite the write throwing.
+    await expect(page.locator("html")).toHaveClass(/(^|\s)theme-miro(\s|$)/);
+    // Snapshot (driven by `useSyncExternalStore`) follows the DOM, not the
+    // failed write — the active button reflects the applied theme.
+    await expect(page.locator(`${SWITCHER} button[aria-pressed="true"]`)).toHaveText(
+      /Miro/,
+    );
+  });
+});

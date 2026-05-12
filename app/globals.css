@@ -56,8 +56,10 @@
  * Multi-theme token system.
  *
  * Tokens live in named theme blocks (`.theme-clay`, `.theme-miro`). The block
- * is applied to <html> by ThemeProvider. Default = Clay (mirrored at `:root`
- * so SSR / no-JS renders Clay).
+ * is applied to <html> by the pre-paint script in `app/layout.tsx` (which
+ * reads localStorage on first paint) and updated by `setActiveTheme()` in
+ * `lib/themes.ts` when the user picks a different theme. Default = Clay
+ * (mirrored at `:root` so SSR / no-JS renders Clay).
  *
  * Adding a theme = add `.theme-<name>` here + an entry in `lib/themes.ts`.
  * Pages keep working unchanged because they use semantic tokens
@@ -105,7 +107,11 @@
   --sidebar: oklch(0.97 0.025 85);
   --sidebar-foreground: oklch(0.16 0 0);
   --sidebar-primary: oklch(0.665 0.184 39.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  /*
+   * Dark ink on orange (matches `--primary-foreground` rationale above):
+   * white-on-orange is 3.28:1 (below WCAG 2 AA's 4.5:1 for normal text).
+   */
+  --sidebar-primary-foreground: oklch(0.16 0 0);
   --sidebar-accent: oklch(0.95 0.04 85);
   --sidebar-accent-foreground: oklch(0.16 0 0);
   --sidebar-border: oklch(0.91 0 0);
@@ -156,7 +162,8 @@
   --sidebar: oklch(0.98 0.005 270);
   --sidebar-foreground: oklch(0.18 0.04 270);
   --sidebar-primary: oklch(0.665 0.184 39.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  /* Same WCAG rationale as Clay's `--sidebar-primary-foreground` above. */
+  --sidebar-primary-foreground: oklch(0.16 0 0);
   --sidebar-accent: oklch(0.97 0.06 95);
   --sidebar-accent-foreground: oklch(0.18 0.04 270);
   --sidebar-border: oklch(0.92 0.005 270);
