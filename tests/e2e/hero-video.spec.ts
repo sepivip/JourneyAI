@@ -65,17 +65,21 @@ test.describe("hero video ping-pong", () => {
     // Allow the effect + any first-frame decode to settle.
     await page.waitForTimeout(600);
 
-    // Video should not have advanced. `currentTime` can briefly be a
-    // tiny non-zero (decoder warmup), so allow up to 0.2s of absolute
-    // drift in either direction — but it must remain effectively still
-    // over the sample window. Using Math.abs() so a reverse-direction
-    // seek (e.g. if the rAF loop fires despite reduced motion) also
-    // trips the assertion rather than passing as a "large negative is
-    // less than 0.2".
+    // Two assertions on the reduced-motion contract:
+    //   1. `currentTime` is near 0 — the video is parked at the first
+    //      frame, not somewhere mid-stream. `currentTime` can briefly
+    //      be a tiny non-zero (decoder warmup), so we allow up to 0.2s.
+    //   2. `currentTime` is stable — playback didn't run briefly and
+    //      then pause at a non-zero spot. Math.abs() so a reverse-
+    //      direction seek (e.g. if the rAF loop fires despite reduced
+    //      motion) also trips the assertion rather than passing as a
+    //      "large negative is less than 0.2".
     const first = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
     await page.waitForTimeout(800);
     const second = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
 
+    expect(first).toBeLessThan(0.2);
+    expect(second).toBeLessThan(0.2);
     expect(Math.abs(second - first)).toBeLessThan(0.2);
     expect(
       await video.evaluate((v: HTMLVideoElement) => v.paused),
