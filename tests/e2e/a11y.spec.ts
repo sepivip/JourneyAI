@@ -13,10 +13,10 @@ const PAGES = [
   "/about",
   "/who-i-work-with",
   "/services",
-  "/services/crm-audit-sprint",
-  "/services/reactivation-strategy-build",
-  "/services/crm-strategy-workshop",
-  "/services/fractional-crm-advisor",
+  "/services/crm-audit",
+  "/services/lifecycle-strategy",
+  "/services/loyalty-strategy",
+  "/services/crm-technical-setup",
   "/contact",
 ] as const;
 

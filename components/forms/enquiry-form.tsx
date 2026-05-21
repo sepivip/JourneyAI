@@ -70,7 +70,7 @@ export function EnquiryForm() {
       role: "",
       contact: "",
       challenge: "",
-      service: "CRM Audit Sprint",
+      service: "CRM Audit",
       heardFrom: "",
       notes: "",
       website: "",
@@ -192,7 +192,7 @@ export function EnquiryForm() {
         label="Industry / sector"
         required
         error={errors.industry?.message}
-        hint="e.g. Gaming, fintech, super app, retail, edtech"
+        hint="e.g. Gaming, iGaming, fintech, dating, wellness, super app, retail, edtech"
       >
         <Input
           id={`${formId}-industry`}

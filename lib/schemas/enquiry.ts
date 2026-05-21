@@ -6,13 +6,13 @@ import { z } from "zod/v4";
 /**
  * Service options for the "Which service are you interested in?" field.
  * Order and labels are verbatim from the brief
- * (`JourneyAI, boutique CRM Agency.md` — ENQUIRY FORM — FIELD STRUCTURE).
+ * (`JourneyAI, boutique CRM Agency V2.md` — ENQUIRY FORM — FIELD STRUCTURE).
  */
 export const serviceInterest = [
-  "CRM Audit Sprint",
-  "Reactivation Strategy Build",
-  "CRM Workshop",
-  "Fractional Advisor",
+  "CRM Audit",
+  "Lifecycle Strategy",
+  "Loyalty Strategy",
+  "CRM Technical Setup",
   "Not sure yet",
 ] as const;
 
