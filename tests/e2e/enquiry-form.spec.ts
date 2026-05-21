@@ -31,7 +31,7 @@ test.describe("enquiry form", () => {
       .fill(
         "Reactivation is flat. Push CTRs dropped 40% last quarter. Tried generic win-back, no movement.",
       );
-    await page.getByLabel(/Which service/i).selectOption("CRM Audit Sprint");
+    await page.getByLabel(/Which service/i).selectOption("CRM Audit");
     await page.getByRole("button", { name: /send my enquiry/i }).click();
     await expect(page.getByText(/thank you/i)).toBeVisible({ timeout: 10_000 });
   });

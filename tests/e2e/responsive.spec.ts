@@ -27,16 +27,12 @@ const PAGES = [
   { path: "/about", name: "about", heroCta: false },
   { path: "/who-i-work-with", name: "who-i-work-with", heroCta: false },
   { path: "/services", name: "services-overview", heroCta: false },
-  { path: "/services/crm-audit-sprint", name: "service-audit", heroCta: false },
+  { path: "/services/crm-audit", name: "service-audit", heroCta: false },
+  { path: "/services/lifecycle-strategy", name: "service-lifecycle", heroCta: false },
+  { path: "/services/loyalty-strategy", name: "service-loyalty", heroCta: false },
   {
-    path: "/services/reactivation-strategy-build",
-    name: "service-reactivation",
-    heroCta: false,
-  },
-  { path: "/services/crm-strategy-workshop", name: "service-workshop", heroCta: false },
-  {
-    path: "/services/fractional-crm-advisor",
-    name: "service-fractional",
+    path: "/services/crm-technical-setup",
+    name: "service-technical",
     heroCta: false,
   },
   // /contact has no hero — the page lands on direct contact info then
