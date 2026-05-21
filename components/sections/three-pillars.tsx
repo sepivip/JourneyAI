@@ -17,8 +17,10 @@ import { cn } from "@/lib/utils";
  *
  * Layout is responsive across pillar counts:
  *   - 1 column on mobile
- *   - 2 columns at md
- *   - 4 columns at lg (so 3-pillar grids land 2+1, 4-pillar lands flat)
+ *   - 2 columns at md (so a 3-pillar list lands 2+1, a 4-pillar list lands 2+2)
+ *   - 4 columns at lg (so a 4-pillar list goes flat; a 3-pillar list
+ *     leaves the 4th column empty — acceptable trade-off for V2 which
+ *     uses 4 pillars on Home)
  * The component's name retains the historical "ThreePillars" import
  * path so existing call sites don't need to change; the brief V2 now
  * lists four pillars on Home.

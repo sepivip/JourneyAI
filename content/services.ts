@@ -74,9 +74,9 @@ export const services = [
     ctaText: "Book the Audit →",
     problem: {
       headline:
-        "Your CRM is running. Retention and monetisation is not moving. You do not know why.",
+        "Your CRM is running. Retention and monetisation are not moving. You do not know why.",
       body: [
-        "Your team is busy. Campaigns are going out. You have your platform set up, segments built, welcome flows running. But retention and monetisation is flat. Reactivation is not converting. You are not sure whether the problem is strategy, execution, measurement, or all three.",
+        "Your team is busy. Campaigns are going out. You have your platform set up, segments built, welcome flows running. But retention and monetisation are flat. Reactivation is not converting. You are not sure whether the problem is strategy, execution, measurement, or all three.",
         "The Audit answers that question in three weeks. You walk away with a written gap analysis, a 90-day roadmap, and a top-five priority list your team can start on next week.",
       ],
     },

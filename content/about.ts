@@ -26,7 +26,7 @@ export const about = {
       },
       {
         title: "Braze and platform-agnostic execution",
-        body: "I am a deep Braze specialist. I have managed Braze at scale for products with tens of millions of active users. I know what a well-built Braze instance looks like, what every common configuration mistake looks like, and how to fix both. I also advise on Iterable, MoEngage, CleverTap, Customer.io, Salesforce Marketing Cloud, and in-house stacks tool choice follows strategy, never the other way around.",
+        body: "I am a deep Braze specialist. I have managed Braze at scale for products with tens of millions of active users. I know what a well-built Braze instance looks like, what every common configuration mistake looks like, and how to fix both. I also advise on Iterable, MoEngage, CleverTap, Customer.io, Salesforce Marketing Cloud, and in-house stacks — tool choice follows strategy, never the other way around.",
       },
       {
         title: "ML/AI-assisted reactivation",
@@ -34,7 +34,7 @@ export const about = {
       },
       {
         title: "Working with your team or without one",
-        body: "I adapt to your structure. If you have a strong CRM team, I work alongside them to design, challenge, and validate. If you need someone to own the work end to end, I can do that too. The output is the same, a concrete, executable lifecycle and loyalty system, regardless of how much of your team is involved.",
+        body: "I adapt to your structure. If you have a strong CRM team, I work alongside them to design, challenge, and validate. If you need someone to own the work end to end, I can do that too. The output is the same — a concrete, executable lifecycle and loyalty system — regardless of how much of your team is involved.",
       },
       {
         title: "Cross-functional CRM",
