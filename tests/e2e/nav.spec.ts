@@ -129,7 +129,9 @@ test.describe("mobile nav drawer", () => {
     // user is navigating, not just dismissing).
     await page.locator(DRAWER_WRAPPER).getByRole("link", { name: /about/i }).click();
 
-    await expect(page).toHaveURL(/\/about$/);
+    // `trailingSlash: true` in next.config means /about → /about/; match
+    // both shapes so the test is hosting-agnostic.
+    await expect(page).toHaveURL(/\/about\/?$/);
     // After navigation, the wrapper unmounts and body overflow resets.
     expect(
       await page.evaluate(() => document.body.style.overflow),

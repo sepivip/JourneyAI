@@ -55,8 +55,24 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The site is a **static export** (`next.config.ts` → `output: "export"`) deployed to **GitHub Pages** via `.github/workflows/deploy.yml`. Every push to `main` triggers a build + publish.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Required secrets
+
+Add these in **Settings → Secrets and variables → Actions** on the GitHub repo:
+
+| Secret | What it is | Who creates it |
+|---|---|---|
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | Web3Forms access key. Routes contact-form submissions to Salomé's email. | Salomé creates the key at [web3forms.com](https://web3forms.com) using her own email, then sends it to Beka who pastes it into GitHub Secrets. |
+
+The key is baked into the static JS bundle at build time and is therefore visible to anyone who inspects the network request. This is fine because Web3Forms is designed for static-site usage — **enable the domain restriction** in their dashboard so the key only works from `playerjourneyai.com`. Combined with the form's client-side honeypot, that's the spam defence.
+
+### Custom domain
+
+The workflow writes `out/CNAME` = `playerjourneyai.com` on every build. DNS at the registrar should point at GitHub Pages (the four A records 185.199.108.153 / 109.153 / 110.153 / 111.153, plus a `www` CNAME → `<username>.github.io`). Pages settings → Custom domain enforces HTTPS once the certificate is provisioned (~10 min after DNS resolves).
+
+### Contact form
+
+The `/contact` form is rendered client-side and posts directly to Web3Forms — there is no Node server in production. See `components/forms/enquiry-form.tsx` for the request shape (`subject`, `from_name`, `replyto`, plus the form fields).
