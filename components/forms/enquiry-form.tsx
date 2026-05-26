@@ -1,10 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { startTransition, useActionState, useEffect, useId } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { submitEnquiry, type EnquiryActionResult } from "@/app/contact/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,13 +16,26 @@ import { cn } from "@/lib/utils";
  * Enquiry form — `/contact` page.
  *
  * Architecture:
- *   - Client component (the only one for this page) because the form
- *     needs interactive validation + a pending state.
+ *   - Client component. Static-export build target (BAT-696 — GitHub
+ *     Pages hosting), so there is NO server runtime — the form submits
+ *     directly from the browser to Web3Forms (https://web3forms.com).
+ *     Web3Forms handles the email send + spam filter and delivers
+ *     submissions to Salomé's inbox.
  *   - `react-hook-form` + `zodResolver` drive client-side validation
- *     against the SAME schema the server action validates against.
- *   - React 19's `useActionState` wires the form's `action` to
- *     `submitEnquiry`, giving us a `pending` flag for the submit button
- *     and the action's result (ok | error) for confirmation / error UI.
+ *     against the same Zod schema we have always shipped.
+ *
+ * Web3Forms endpoint contract:
+ *   - POST JSON to `https://api.web3forms.com/submit`
+ *   - Required body: `access_key` (read from `NEXT_PUBLIC_WEB3FORMS_KEY`)
+ *   - Optional: `subject`, `from_name`, `replyto` (we provide all three)
+ *   - Their own honeypot field: `botcheck` (we send it empty alongside
+ *     our existing `website` honeypot — belt-and-braces)
+ *   - Response: `{ success: boolean, message: string, data: ... }`
+ *
+ * The access key is public by design — even though it's stored in
+ * GitHub Secrets and injected at build time, it ends up in the JS
+ * bundle. Web3Forms expects this; abuse is prevented by their domain
+ * allow-list (configured by Salomé in their dashboard).
  *
  * Accessibility:
  *   - Every input has `<Label htmlFor={id}>`.
@@ -33,28 +45,33 @@ import { cn } from "@/lib/utils";
  *     `aria-live="polite"` region so screen readers announce them.
  *
  * Honeypot: the `website` field is rendered in the DOM but visually
- * hidden, unfocusable (`tabIndex={-1}`), and not announced to assistive
- * tech (`aria-hidden`). Real users never fill it; bots that scrape the
- * DOM often do. The server action returns `ok` without sending when
- * `website` is non-empty so bots can't distinguish a drop from a real
- * submit and don't probe further.
+ * hidden, unfocusable (`tabIndex={-1}`), and `aria-hidden`. We drop the
+ * submission client-side BEFORE the Web3Forms POST when it's non-empty
+ * — bots that fill it never learn whether the real send happened. We
+ * also pass Web3Forms' own `botcheck` empty so their filter applies
+ * too.
  *
  * Tap targets: form controls get `min-h-11` (44px) to satisfy the
  * Phase 9b responsive test. shadcn Input/Textarea/Button default to a
  * smaller height that fails the 44×44 rule on mobile.
  */
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
+
+type SubmitState =
+  | { status: "idle" }
+  | { status: "pending" }
+  | { status: "ok" }
+  | { status: "error"; message: string };
+
 export function EnquiryForm() {
   const formId = useId();
-  const [state, formAction, pending] = useActionState<EnquiryActionResult | null, FormData>(
-    submitEnquiry,
-    null,
-  );
+  const [state, setState] = useState<SubmitState>({ status: "idle" });
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-    setError,
   } = useForm<EnquiryInput>({
     // `@hookform/resolvers/zod` 5.x's typings expect real zod 4.x but
     // `zod 3.25.76`'s `/v4` preview surfaces a v4-shaped API at internal
@@ -77,37 +94,74 @@ export function EnquiryForm() {
     },
   });
 
-  // Wire client validation to the server action. Without this glue the
-  // form's native `action={formAction}` submit would skip the zodResolver
-  // entirely — invalid input would hit the server, then bounce back as a
-  // round-trip error. `handleSubmit(...)` runs validation first; on
-  // success we build a FormData manually and invoke `formAction` inside
-  // `startTransition` so `useActionState`'s `pending` flag still toggles.
-  const onSubmit = handleSubmit((data) => {
-    const fd = new FormData();
-    for (const [key, value] of Object.entries(data)) {
-      // Skip undefined (optional fields). Empty string IS a valid value
-      // for optional fields and the schema accepts it.
-      if (value === undefined) continue;
-      fd.append(key, typeof value === "string" ? value : String(value));
+  const pending = state.status === "pending";
+
+  const onSubmit = handleSubmit(async (data) => {
+    // Honeypot: bots fill `website`; humans never do. Drop silently
+    // (return "ok" without sending) so the bot can't distinguish a real
+    // send from a trapped one.
+    if (typeof data.website === "string" && data.website.trim().length > 0) {
+      setState({ status: "ok" });
+      return;
     }
-    startTransition(() => formAction(fd));
+
+    if (!WEB3FORMS_KEY) {
+      // Build-time mis-configuration. Surface to the user with a direct
+      // fallback so they can still reach Salomé.
+      setState({
+        status: "error",
+        message: `The form is temporarily unavailable. Please email ${site.email} directly.`,
+      });
+      return;
+    }
+
+    setState({ status: "pending" });
+    try {
+      const payload = {
+        access_key: WEB3FORMS_KEY,
+        subject: `Journey AI enquiry — ${data.name} (${data.company})`,
+        from_name: data.name,
+        replyto: data.contact,
+        botcheck: "",
+        name: data.name,
+        company: data.company,
+        industry: data.industry,
+        role: data.role,
+        contact: data.contact,
+        challenge: data.challenge,
+        service: data.service,
+        heardFrom: data.heardFrom ?? "",
+        notes: data.notes ?? "",
+      };
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        success?: boolean;
+        message?: string;
+      };
+      if (response.ok && body.success !== false) {
+        setState({ status: "ok" });
+        return;
+      }
+      setState({
+        status: "error",
+        message:
+          body.message ??
+          `Something went wrong sending your enquiry. Please email ${site.email} directly.`,
+      });
+    } catch (err) {
+      console.error("[enquiry] web3forms post failed", err);
+      setState({
+        status: "error",
+        message: `Network error sending your enquiry. Please email ${site.email} directly.`,
+      });
+    }
   });
 
-  // Mirror server-side field errors back into RHF so the inputs render
-  // `aria-invalid` consistently whether the failure came from the client
-  // resolver or the server action's `safeParse`.
-  useEffect(() => {
-    if (state?.status === "error" && state.fieldErrors) {
-      for (const [field, messages] of Object.entries(state.fieldErrors)) {
-        if (messages && messages.length > 0) {
-          setError(field as keyof EnquiryInput, { type: "server", message: messages[0] });
-        }
-      }
-    }
-  }, [state, setError]);
-
-  if (state?.status === "ok") {
+  if (state.status === "ok") {
     return (
       <div
         aria-live="polite"
@@ -136,7 +190,7 @@ export function EnquiryForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      {state?.status === "error" && state.message ? (
+      {state.status === "error" ? (
         // `role="alert"` already implies an assertive live region for AT
         // — adding `aria-live="polite"` on top conflicts with the implied
         // assertion mode and causes inconsistent announcements across
@@ -321,15 +375,13 @@ export function EnquiryForm() {
 
       {/*
        * Honeypot. Bots fill any input that looks plausible; humans never
-       * see or focus this. Server action returns `ok` without sending
-       * when `website` is non-empty.
+       * see or focus this. The submit handler drops silently when
+       * `website` is non-empty (returns "ok" without sending).
        *
        * `className="hidden"` is `display: none` — invisible to humans,
        * `aria-hidden` excludes it from the AT tree, `tabIndex={-1}`
        * keeps keyboard users away, and `autoComplete="off"` stops
-       * password managers from filling it. The Phase 9b honeypot test
-       * removes the `hidden` class on the input to reveal it and fill
-       * it as a bot would.
+       * password managers from filling it.
        */}
       <input
         type="text"

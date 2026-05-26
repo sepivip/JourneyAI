@@ -1,0 +1,86 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Manual trigger from the Actions tab — useful for re-deploying after a
+  # secret rotation without pushing a no-op commit.
+  workflow_dispatch:
+
+# GitHub Pages permissions: write artifact + deploy.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Run one deploy at a time. New pushes during a deploy queue and the
+# in-flight one is cancelled — last-push-wins.
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.23.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (static export)
+        env:
+          # Injected from the GitHub Secret. Empty string when the secret
+          # is unset — the form code falls back to a "form unavailable,
+          # email Salomé directly" message rather than failing the build.
+          NEXT_PUBLIC_WEB3FORMS_KEY: ${{ secrets.NEXT_PUBLIC_WEB3FORMS_KEY }}
+        run: pnpm build
+
+      - name: Add SPA-friendly 404 fallback
+        # GitHub Pages serves `404.html` for any unknown route. We copy
+        # our prebuilt 404 page into place so client navigation that
+        # misses a route lands on the styled not-found page rather than
+        # GitHub's default.
+        run: |
+          if [ -f out/404/index.html ]; then
+            cp out/404/index.html out/404.html
+          fi
+
+      - name: Add CNAME for custom domain
+        # GitHub Pages reads `CNAME` to set the custom domain. Without
+        # this, Pages reverts to <user>.github.io/<repo>/ on every
+        # deploy and the custom domain in the dashboard is wiped.
+        run: echo "playerjourneyai.com" > out/CNAME
+
+      - name: Disable Jekyll
+        # GitHub Pages otherwise filters out files starting with `_`
+        # (e.g. Next.js's `_next/` chunks). `.nojekyll` opts out.
+        run: touch out/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

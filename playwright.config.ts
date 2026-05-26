@@ -38,17 +38,22 @@ export default defineConfig({
   webServer: remoteBaseUrl
     ? undefined
     : {
-        command: "pnpm build && pnpm start",
+        // `next dev` for tests — faster startup than `next build &&
+        // serve out/`, and the route shapes are identical (with
+        // `trailingSlash: true`, `/about` redirects to `/about/`
+        // either way; Playwright follows it transparently). The
+        // GitHub Actions deploy workflow exercises the actual
+        // `next build` + `out/` separately.
+        command: "pnpm dev",
         url: baseURL,
-        // Always spawn a fresh server so `webServer.env` is guaranteed to
-        // be applied. Attaching to an already-running server (e.g. a
-        // dev session on :3000) would skip env injection and could let
-        // Phase 8 server actions send real emails during tests.
         reuseExistingServer: false,
         timeout: 180_000,
         env: {
-          // Surfaced to server actions (e.g. enquiry email) so they no-op under tests.
-          PLAYWRIGHT_TEST: "1",
+          // Synthetic Web3Forms key so the form renders in its
+          // "submit-enabled" state during tests. The actual POST is
+          // intercepted by `page.route(...)` in the spec, so this key
+          // is never sent over the network.
+          NEXT_PUBLIC_WEB3FORMS_KEY: "test-key-not-real",
         },
       },
   // Engine assignment is deliberate. `iPhone 13` and `iPad (gen 7)` device
